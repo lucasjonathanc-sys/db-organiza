@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/entrar", "/cadastro", "/recuperar", "/auth", "/convite", "/compartilhar", "/api/cron"];
+const PUBLIC = ["/entrar", "/cadastro", "/recuperar", "/auth", "/convite", "/compartilhar", "/lista", "/api/lista", "/api/cron"];
 
 // Renova a sessão e barra páginas internas para quem não entrou. O isolamento dos dados é do banco (RLS).
 export async function proxy(req: NextRequest) {

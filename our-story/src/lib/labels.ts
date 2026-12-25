@@ -23,13 +23,14 @@ export const RECURRENCE: Opt[] = [["none", "Não se repete"], ["monthly", "Todo 
 export const CEREMONY: Opt[] = ["Religiosa", "Civil", "Religiosa e civil", "Simbólica", "Outra"].map(x => [x, x]);
 export const CITIES = ["Santos", "São Vicente", "Guarujá", "Praia Grande", "Cubatão", "Bertioga", "Mongaguá", "Itanhaém"];
 export const CURRENCY: Opt[] = [["BRL", "Real (BRL)"], ["EUR", "Euro (EUR)"], ["USD", "Dólar (USD)"], ["GBP", "Libra (GBP)"]];
-export const NOTICE: Opt[] = [["payment", "Pagamentos"], ["overdue", "Contas vencidas"], ["installment", "Parcelas"], ["task", "Tarefas"], ["visit", "Visitas"], ["contract", "Contratos pendentes"], ["document", "Documentos"], ["goal", "Metas financeiras"], ["date", "Datas importantes"], ["booking", "Reservas"]];
+export const GIFT_LIST: Opt[] = [["shower", "Chá de panela"], ["wedding", "Casamento"]];
+export const NOTICE: Opt[] = [["payment", "Pagamentos"], ["overdue", "Contas vencidas"], ["installment", "Parcelas"], ["task", "Tarefas"], ["visit", "Visitas"], ["contract", "Contratos pendentes"], ["document", "Documentos"], ["goal", "Metas financeiras"], ["date", "Datas importantes"], ["booking", "Reservas"], ["gift", "Presentes"]];
 export const ENTITY: Record<string, string> = {
   couples: "Perfil do casal", couple_members: "Casal", wedding_profiles: "Perfil do casamento", budget_categories: "Categoria", guest_groups: "Grupo de convidados",
   guests: "Convidado", wedding_parties: "Padrinhos", vendors: "Fornecedor", vendor_quotes: "Orçamento", vendor_contracts: "Contrato", installments: "Parcela",
   vendor_visits: "Visita", planned_expenses: "Despesa futura", financial_goals: "Meta", honeymoon_trips: "Viagem", honeymoon_itinerary: "Roteiro",
   honeymoon_bookings: "Reserva", honeymoon_prices: "Preço pesquisado", home_items: "Item da casa", home_item_quotes: "Orçamento da casa",
   financial_transactions: "Lançamento", savings_contributions: "Reserva conjunta", tasks: "Tarefa", checklist_items: "Checklist", inspiration_images: "Inspiração",
-  inspiration_comments: "Comentário", wedding_schedule: "Cronograma do dia", day_contacts: "Contato do dia", share_links: "Link compartilhado", memories: "Lembrança", documents: "Documento",
+  inspiration_comments: "Comentário", wedding_schedule: "Cronograma do dia", day_contacts: "Contato do dia", share_links: "Link compartilhado", gift_lists: "Lista de presentes", gifts: "Presente", gift_offers: "Preço de presente", gift_reservations: "Presente escolhido", memories: "Lembrança", documents: "Documento",
 };
 export const label = (o: Opt[], v: string | null | undefined) => o.find(x => x[0] === v)?.[1] ?? v ?? "—";

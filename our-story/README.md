@@ -12,7 +12,7 @@ São duas contas gratuitas: Supabase (dados) e Vercel (site). O GitHub Pages nã
 
 1. Em [supabase.com](https://supabase.com), crie um projeto. Escolha a região São Paulo.
 2. Aplique o banco de uma destas formas:
-   - **Pelo site:** em *SQL Editor*, cole e execute os três arquivos de `supabase/migrations`, na ordem dos números e uma única vez cada (`…001_esquema`, `…002_regras`, `…003_perguntas_iniciais`). Quem já aplicou os dois primeiros executa só o terceiro.
+   - **Pelo site:** em *SQL Editor*, cole e execute os quatro arquivos de `supabase/migrations`, na ordem dos números e uma única vez cada (`…001_esquema`, `…002_regras`, `…003_perguntas_iniciais`, `…004_presentes`). Quem já aplicou os primeiros executa só os que faltam.
    - **Pelo terminal:** `npx supabase login`, `npx supabase link --project-ref SEU_PROJETO` e `npx supabase db push`.
 3. Em *Authentication → Sign In / Providers → Email*, **desligue "Confirm email"**. Assim a conta entra direto, sem link por e-mail.
 4. Em *Project Settings → API Keys*, anote a URL e a chave *publishable*. Nunca use a chave *secret* em variáveis que começam com `NEXT_PUBLIC_`.
@@ -40,6 +40,9 @@ Depois que os dois entrarem, desligue *Allow new users to sign up* no Supabase p
 | `NEXT_PUBLIC_SUPABASE_URL` | **Obrigatória.** URL do projeto |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | **Obrigatória.** Chave pública |
 | `NEXT_PUBLIC_SITE_URL` | **Obrigatória.** Endereço do app |
+| `MERCADO_LIVRE_APP_ID` e `MERCADO_LIVRE_SECRET` | Preços do catálogo do Mercado Livre na Lista de Presentes. Crie um aplicativo em developers.mercadolivre.com.br |
+| `SHOPEE_APP_ID` e `SHOPEE_SECRET` | Preços da Shopee. Exige conta de afiliado com a Open API liberada |
+| `LOMADEE_API_KEY` | Preços e cupons das lojas parceiras da Lomadee. Conta de afiliado, menu *Credenciais de API*, escopos `products:read` e `campaigns:read` |
 | `GOOGLE_PLACES_API_KEY` | Pesquisa de fornecedores com fotos e avaliações. Ative a *Places API (New)*, que exige conta de cobrança no Google. Sem ela, a pesquisa usa o OpenStreetMap, sem avaliações |
 | `SUPABASE_SECRET_KEY` + `CRON_SECRET` | Atualizam os avisos todo dia, mesmo com o app fechado. `CRON_SECRET` é uma senha longa inventada por vocês |
 | `RESEND_API_KEY` + `RESUMO_REMETENTE` | Resumo dos avisos por e-mail. Só vai para quem ligar em Configurações |
@@ -81,6 +84,7 @@ npm run test:e2e
 - `src/lib/finance.ts`: todas as contas. Cada valor conta uma vez: **pago** vem dos lançamentos; **pendente** é o saldo do que foi contratado; **estimado** é o que ainda não foi fechado.
 - `src/lib/when.ts`: data aproximada. O casal pode responder só o ano, a época, o mês ou o dia. Sem o dia certo, os prazos contam com o começo do período.
 - `src/components/onboarding.tsx`: perguntas iniciais. Nada é preenchido por conta própria: o que for pulado aparece como "A definir".
+- `src/lib/gifts.ts` e `src/lib/server/stores.ts`: melhor preço da Lista de Presentes e consulta às lojas, só por API oficial. A Amazon exige 10 vendas de afiliado em 30 dias para liberar a API, então entra por link e preço colados. Com `SUPABASE_SECRET_KEY`, os preços também são conferidos quando um convidado abre o link e, com `CRON_SECRET`, uma vez por dia; sem elas, quando o casal abre a tela. As três integrações foram testadas com respostas simuladas, não com chaves reais.
 - `src/lib/data.tsx`: leitura, gravação e tempo real.
 - `src/app/(app)`: uma pasta por módulo. `src/app/api`: pesquisa de lugares, rota, câmbio e rotina diária.
 - O app não acessa banco, não move dinheiro, não contrata e não paga. O saldo da reserva é o que vocês registram.

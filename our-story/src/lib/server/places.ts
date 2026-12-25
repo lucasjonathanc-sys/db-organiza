@@ -2,11 +2,11 @@ import "server-only";
 import { PLACE_TYPES, type Place } from "../places";
 const UA = { "User-Agent": "OurStoryPlanner/1.0" };
 const hoje = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-export class ServiceError extends Error {}
+export class ServiceError extends Error { constructor(m: string, readonly status?: number) { super(m); } }
 export async function getJson(url: string, init: RequestInit = {}, ms = 20000) {
   let r: Response;
   try { r = await fetch(url, { ...init, headers: { ...UA, ...init.headers }, signal: AbortSignal.timeout(ms) }); } catch { throw new ServiceError("O serviço externo não respondeu. Tente de novo em instantes."); }
-  if (!r.ok) throw new ServiceError(`O serviço externo recusou a consulta (${r.status}). Tente de novo em instantes.`);
+  if (!r.ok) throw new ServiceError(`O serviço externo recusou a consulta (${r.status}). Tente de novo em instantes.`, r.status);
   try { return await r.json(); } catch { throw new ServiceError("O serviço externo devolveu uma resposta inesperada."); }
 }
 

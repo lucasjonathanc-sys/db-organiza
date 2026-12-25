@@ -373,6 +373,158 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"gift_lists": {
+                  Row: {
+                    "couple_id": string,"created_at": string,"created_by": string | null,"delivery_note": string | null,"event_date": string | null,"id": string,"kind": string,"message": string | null,"opens_on": string | null,"place": string | null,"published": boolean,"title": string,"token": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"delivery_note"?: string | null,"event_date"?: string | null,"id"?: string,"kind": string,"message"?: string | null,"opens_on"?: string | null,"place"?: string | null,"published"?: boolean,"title": string,"token"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"delivery_note"?: string | null,"event_date"?: string | null,"id"?: string,"kind"?: string,"message"?: string | null,"opens_on"?: string | null,"place"?: string | null,"published"?: boolean,"title"?: string,"token"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gift_lists_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gift_lists_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gift_lists_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gift_offers": {
+                  Row: {
+                    "available": boolean,"checked_at": string,"couple_id": string,"coupon_amount": number | null,"coupon_code": string | null,"coupon_note": string | null,"coupon_percent": number | null,"coupon_until": string | null,"created_at": string,"created_by": string | null,"external_id": string | null,"gift_id": string,"id": string,"list_price": number | null,"lowest_price": number | null,"price": number | null,"source": string,"store": string,"title": string | null,"updated_at": string,"updated_by": string | null,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "available"?: boolean,"checked_at"?: string,"couple_id"?: string,"coupon_amount"?: number | null,"coupon_code"?: string | null,"coupon_note"?: string | null,"coupon_percent"?: number | null,"coupon_until"?: string | null,"created_at"?: string,"created_by"?: string | null,"external_id"?: string | null,"gift_id": string,"id"?: string,"list_price"?: number | null,"lowest_price"?: number | null,"price"?: number | null,"source"?: string,"store": string,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"url": string
+                  }
+                  Update: {
+                    "available"?: boolean,"checked_at"?: string,"couple_id"?: string,"coupon_amount"?: number | null,"coupon_code"?: string | null,"coupon_note"?: string | null,"coupon_percent"?: number | null,"coupon_until"?: string | null,"created_at"?: string,"created_by"?: string | null,"external_id"?: string | null,"gift_id"?: string,"id"?: string,"list_price"?: number | null,"lowest_price"?: number | null,"price"?: number | null,"source"?: string,"store"?: string,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gift_offers_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gift_offers_couple_id_gift_id_fkey"
+      columns: ["couple_id","gift_id"]
+isOneToOne: false
+      referencedRelation: "gifts"
+      referencedColumns: ["couple_id","id"]
+    },{
+      foreignKeyName: "gift_offers_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gift_offers_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gift_reservations": {
+                  Row: {
+                    "couple_id": string,"created_at": string,"created_by": string | null,"gift_id": string,"id": string,"message": string | null,"name": string,"quantity": number,"thanked": boolean,"token": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"gift_id": string,"id"?: string,"message"?: string | null,"name": string,"quantity"?: number,"thanked"?: boolean,"token"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"gift_id"?: string,"id"?: string,"message"?: string | null,"name"?: string,"quantity"?: number,"thanked"?: boolean,"token"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gift_reservations_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gift_reservations_couple_id_gift_id_fkey"
+      columns: ["couple_id","gift_id"]
+isOneToOne: false
+      referencedRelation: "gifts"
+      referencedColumns: ["couple_id","id"]
+    },{
+      foreignKeyName: "gift_reservations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gift_reservations_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gifts": {
+                  Row: {
+                    "couple_id": string,"created_at": string,"created_by": string | null,"details": string | null,"home_item_id": string | null,"id": string,"image_url": string | null,"list_id": string,"name": string,"priority": string,"quantity": number,"received": boolean,"target_price": number | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"details"?: string | null,"home_item_id"?: string | null,"id"?: string,"image_url"?: string | null,"list_id": string,"name": string,"priority"?: string,"quantity"?: number,"received"?: boolean,"target_price"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"details"?: string | null,"home_item_id"?: string | null,"id"?: string,"image_url"?: string | null,"list_id"?: string,"name"?: string,"priority"?: string,"quantity"?: number,"received"?: boolean,"target_price"?: number | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gifts_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gifts_couple_id_home_item_id_fkey"
+      columns: ["couple_id","home_item_id"]
+isOneToOne: false
+      referencedRelation: "home_items"
+      referencedColumns: ["couple_id","id"]
+    },{
+      foreignKeyName: "gifts_couple_id_list_id_fkey"
+      columns: ["couple_id","list_id"]
+isOneToOne: false
+      referencedRelation: "gift_lists"
+      referencedColumns: ["couple_id","id"]
+    },{
+      foreignKeyName: "gifts_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gifts_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"guest_groups": {
                   Row: {
                     "couple_id": string,"created_at": string,"created_by": string | null,"id": string,"name": string,"updated_at": string,"updated_by": string | null
@@ -1302,6 +1454,9 @@ isOneToOne: false
             "accept_invite":
 { Args: { "p_discard_mine"?: boolean,"p_token": string }; Returns: string
                            },
+"cancel_gift":
+{ Args: { "p_reservation": string }; Returns: boolean
+                           },
 "create_couple":
 { Args: { "p_name"?: string }; Returns: string
                            },
@@ -1330,8 +1485,14 @@ isOneToOne: false
 "refresh_my_notifications":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"reserve_gift":
+{ Args: { "p_gift": string,"p_message"?: string,"p_name": string,"p_quantity"?: number,"p_token": string }; Returns: Json
+                           },
 "revoke_session":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"shared_gift_list":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "shared_schedule":
 { Args: { "p_token": string }; Returns: Json

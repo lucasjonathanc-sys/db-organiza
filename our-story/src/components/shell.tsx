@@ -1,5 +1,5 @@
 "use client";
-import { Bell, BookHeart, CalendarCheck, CheckSquare, FileText, Home, Images, LayoutDashboard, LogOut, Menu, Plane, Settings, Store, Target, UserRound, UsersRound, Wallet, X, Gem, type LucideIcon } from "lucide-react";
+import { Bell, BookHeart, CalendarCheck, CheckSquare, FileText, Gift, Home, Images, LayoutDashboard, LogOut, Menu, Plane, Settings, Store, Target, UserRound, UsersRound, Wallet, X, Gem, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
@@ -12,7 +12,7 @@ import { cx, IconButton, Loading } from "./ui";
 
 const NAV: { href: string; label: string; icon: LucideIcon; group: string }[] = [
   { href: "/painel", label: "Dashboard", icon: LayoutDashboard, group: "" },
-  { href: "/casamento", label: "Nosso Casamento", icon: Gem, group: "Casamento" }, { href: "/convidados", label: "Convidados", icon: UsersRound, group: "Casamento" }, { href: "/padrinhos", label: "Padrinhos", icon: UserRound, group: "Casamento" }, { href: "/fornecedores", label: "Espaços e Fornecedores", icon: Store, group: "Casamento" },
+  { href: "/casamento", label: "Nosso Casamento", icon: Gem, group: "Casamento" }, { href: "/convidados", label: "Convidados", icon: UsersRound, group: "Casamento" }, { href: "/padrinhos", label: "Padrinhos", icon: UserRound, group: "Casamento" }, { href: "/fornecedores", label: "Espaços e Fornecedores", icon: Store, group: "Casamento" }, { href: "/presentes", label: "Lista de Presentes", icon: Gift, group: "Casamento" },
   { href: "/financeiro", label: "Financeiro", icon: Wallet, group: "Organização" }, { href: "/cronograma", label: "Cronograma", icon: CheckSquare, group: "Organização" }, { href: "/inspiracoes", label: "Inspirações", icon: Images, group: "Organização" }, { href: "/documentos", label: "Documentos", icon: FileText, group: "Organização" }, { href: "/dia", label: "Dia do Casamento", icon: CalendarCheck, group: "Organização" },
   { href: "/lua-de-mel", label: "Lua de Mel", icon: Plane, group: "Vida a dois" }, { href: "/casa", label: "Nossa Casa", icon: Home, group: "Vida a dois" }, { href: "/metas", label: "Nossas Metas", icon: Target, group: "Vida a dois" }, { href: "/historia", label: "Nossa História", icon: BookHeart, group: "Vida a dois" },
   { href: "/configuracoes", label: "Configurações", icon: Settings, group: " " },
@@ -37,7 +37,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => { document.title = `${NAV.find(n => path.startsWith(n.href))?.label ?? "Avisos"} · Our Story 2028`; }, [path]);
   const bell = <Link href="/notificacoes" aria-label={`Avisos: ${unread.length} não lidos`} className="relative inline-flex size-11 items-center justify-center rounded-full text-vinho hover:bg-bege/60"><Bell className="size-5" strokeWidth={1.6} />{unread.length > 0 && <span className="num absolute right-0.5 top-0.5 min-w-5 rounded-full bg-vinho px-1 text-center text-xs font-semibold leading-5 text-branco">{unread.length > 99 ? "99+" : unread.length}</span>}</Link>;
   const foot = <div className="flex items-center gap-2 border-t border-fio pt-3"><div className="min-w-0 flex-1 px-2"><p className="truncate font-medium">{couple.name || members.map(m => nameOf(m.user_id)).join(" e ")}</p><p className="truncate text-[13px] text-suave">{me.user.email}</p></div><IconButton icon={LogOut} label="Sair" onClick={() => signOut()} /></div>;
-  const quick = [NAV[0], NAV[5], NAV[6], NAV[2]];
+  const quick = [NAV[0], NAV[6], NAV[7], NAV[2]];
   return (
     <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-vinho focus:px-4 focus:py-2 focus:text-branco">Pular para o conteúdo</a>
