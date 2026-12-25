@@ -12,7 +12,7 @@ import { AuthShell } from "./auth";
 import { FormFields, useForm, type Field, type Values } from "./form";
 import { InviteForm } from "./invite";
 import { useOnDevice } from "./shell";
-import { Button, cx, Loading, Progress, useToast } from "./ui";
+import { Button, cx, Loading, useToast } from "./ui";
 import { Choice, PeriodPicker, YearPicker } from "./when";
 
 export function CreateCouple() {
@@ -38,7 +38,7 @@ function useSave(next: Q["next"]) {
   return { busy, go: async (...jobs: (() => Promise<unknown>)[]) => { setBusy(true); for (const j of jobs) if (!(await j())) { setBusy(false); return; } setBusy(false); next(); } };
 }
 const Form = ({ onSubmit, children }: { onSubmit: () => void; children: ReactNode }) => <form noValidate onSubmit={e => { e.preventDefault(); onSubmit(); }}>{children}</form>;
-const Chips = ({ label, options, value, onPick }: { label: string; options: readonly string[]; value: string; onPick: (v: string) => void }) => <div role="group" aria-label={label} className="flex flex-wrap gap-2">{options.map(o => <button key={o} type="button" aria-pressed={value === o} onClick={() => onPick(value === o ? "" : o)} className={cx("min-h-11 rounded-full border px-4 transition-colors", value === o ? "border-vinho bg-vinho text-branco" : "border-fio bg-branco hover:border-vinho")}>{o}</button>)}</div>;
+const Chips = ({ label, options, value, onPick }: { label: string; options: readonly string[]; value: string; onPick: (v: string) => void }) => <div role="group" aria-label={label} className="flex flex-wrap gap-2">{options.map(o => <button key={o} type="button" aria-pressed={value === o} onClick={() => onPick(value === o ? "" : o)} className={cx("min-h-11 rounded-md border px-4 transition-colors", value === o ? "border-vinho bg-vinho text-branco" : "border-fio bg-branco hover:border-vinho")}>{o}</button>)}</div>;
 
 function Who({ next }: Q) {
   const { me } = useCouple(), w = useWrite(), s = useSave(next), pick = (role: string) => s.go(() => w.setMine({ role }, me.user_id, ""));
@@ -84,7 +84,7 @@ function Solved({ next }: Q) {
       ...flips.map(([k, t]) => () => w.update("tasks", t.id, { status: on.includes(k) ? "done" : "todo" }, "")));
   };
   if (tasks.isPending || cats.isPending) return <Loading rows={3} />;
-  return <Form onSubmit={build}><div role="group" aria-label="Já resolvido" className="flex flex-wrap gap-2">{SOLVED.map(([k, l]) => <button key={k} type="button" aria-pressed={on.includes(k)} onClick={() => flip(k)} className={cx("inline-flex min-h-11 items-center gap-2 rounded-full border px-4 transition-colors", on.includes(k) ? "border-vinho bg-vinho text-branco" : "border-fio bg-branco hover:border-vinho")}>{on.includes(k) && <Check className="size-4" aria-hidden />}{l}</button>)}</div>
+  return <Form onSubmit={build}><div role="group" aria-label="Já resolvido" className="flex flex-wrap gap-2">{SOLVED.map(([k, l]) => <button key={k} type="button" aria-pressed={on.includes(k)} onClick={() => flip(k)} className={cx("inline-flex min-h-11 items-center gap-2 rounded-md border px-4 transition-colors", on.includes(k) ? "border-vinho bg-vinho text-branco" : "border-fio bg-branco hover:border-vinho")}>{on.includes(k) && <Check className="size-4" aria-hidden />}{l}</button>)}</div>
     <p className="mt-6 text-sm text-suave">Com isso montamos um cronograma de {SUGGESTIONS.length} tarefas, com prazos para {whenLabel(wedding)}. Dá para mudar ou apagar qualquer uma.</p>
     <div className="mt-8 flex flex-wrap gap-2"><Button type="submit" busy={s.busy}>{has.length ? "Continuar" : "Montar nosso cronograma"}</Button>{!has.length && <Button variant="ghost" disabled={s.busy} onClick={() => next()}>Prefiro montar do zero</Button>}</div></Form>;
 }
@@ -95,8 +95,8 @@ function Money({ next }: Q) {
 function Done() {
   const { couple, wedding: x, me, partner } = useCouple(), w = useWrite(), [busy, setBusy] = useState(false), other = partner?.user.name || (me.role === "groom" ? couple.bride_name : couple.groom_name) || "seu par";
   const sum = ([["Quando", whenLabel(x)], ["Onde", x.city], ["Cerimônia", [x.ceremony_type, x.style].filter(Boolean).join(", ")], ["Convidados", x.estimated_guests], ["Orçamento", couple.initial_budget == null ? null : brl(couple.initial_budget, 0)], ["Meta de economia", couple.savings_goal == null ? null : brl(couple.savings_goal, 0)]] as [string, ReactNode][]);
-  return <><dl className="cartao grid grid-cols-2 gap-x-5 gap-y-4 p-5">{sum.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-sm text-suave">{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v || <span className="text-suave">A definir</span>}</dd></div>)}</dl>
-    {!partner && <section className="mt-8"><h2 className="mb-2 text-2xl font-semibold">Convide {other}</h2><InviteForm /></section>}
+  return <><dl className="grid grid-cols-2 gap-x-5 gap-y-4 border-t-2 border-vinho pt-4">{sum.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-sm text-suave">{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v || <span className="text-suave">A definir</span>}</dd></div>)}</dl>
+    {!partner && <section className="mt-8"><h2 className="mb-2">Convide {other}</h2><InviteForm /></section>}
     <Button className="mt-8" busy={busy} onClick={async () => { setBusy(true); if (await w.update("couples", couple.id, { onboarding_done: true }, "")) location.assign("/painel"); else setBusy(false); }}>Ir para o nosso espaço</Button></>;
 }
 
@@ -118,7 +118,7 @@ export function Onboarding() {
   const move = (d: 1 | -1, year?: boolean) => { let k = i + d; while (!fits(k, year)) k += d; setI(k); scrollTo(0, 0); if (d > 0) void w.update("couples", couple.id, { onboarding_step: k }, ""); };
   const later = async () => { setBusy(true); if (await w.update("couples", couple.id, { onboarding_done: true }, "")) location.assign("/painel"); else setBusy(false); };
   if (!ready) return <AuthShell title="Um instante"><Loading rows={3} /></AuthShell>;
-  return <AuthShell key={i} title={st.title(couple.name || "Vocês")} sub={st.sub} top={<div className="mb-6 flex items-center gap-3">{i > 0 && <button type="button" aria-label="Voltar" onClick={() => move(-1)} className="-ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-vinho hover:bg-bege-claro"><ArrowLeft className="size-5" /></button>}<div className="flex-1"><Progress value={((i + 1) / STEPS.length) * 100} label="Andamento das perguntas" /></div></div>}>
+  return <AuthShell step={i} p={i / (STEPS.length - 1)} title={st.title(couple.name || "Vocês")} sub={st.sub} top={<div className="flex items-center gap-1">{i > 0 && <button type="button" aria-label="Voltar" onClick={() => move(-1)} className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-branco hover:bg-vinho-escuro"><ArrowLeft className="size-5" /></button>}<p className="num text-bege">{i + 1} de {STEPS.length}</p></div>}>
     <Body next={year => move(1, year)} />
     {i > 1 && i < STEPS.length - 1 && <button type="button" disabled={busy} className="mt-8 block min-h-11 text-sm text-suave underline underline-offset-4 hover:text-vinho" onClick={later}>Terminar depois</button>}
   </AuthShell>;

@@ -9,7 +9,7 @@ import { Button, cx, Modal, useConfirm } from "./ui";
 
 /** Resposta em cartão: uma escolha entre várias. */
 export function Choice({ on, title, sub, ...p }: { on: boolean; title: string; sub?: string; disabled?: boolean; onClick: () => void }) {
-  return <button type="button" aria-pressed={on} {...p} className={cx("min-h-13 rounded-2xl border px-4 py-3 text-left transition-colors disabled:opacity-45", on ? "border-vinho bg-vinho text-branco" : "border-fio bg-branco hover:border-vinho")}><span className="block font-medium">{title}</span>{sub && <span className={cx("block text-sm", on ? "text-bege" : "text-suave")}>{sub}</span>}</button>;
+  return <button type="button" aria-pressed={on} {...p} className={cx("min-h-13 rounded-md border px-4 py-3 text-left transition-colors disabled:opacity-45", on ? "border-vinho bg-vinho text-branco" : "border-fio bg-branco hover:border-vinho")}><span className="block font-medium">{title}</span>{sub && <span className={cx("block text-sm", on ? "text-bege" : "text-suave")}>{sub}</span>}</button>;
 }
 export function YearPicker({ value: v, onChange }: { value: When; onChange: (w: When) => void }) {
   const y0 = Number(addDays(today(), 60).slice(0, 4)), years = [...new Set([...Array.from({ length: 6 }, (_, i) => y0 + i), ...(v.wedding_year ? [v.wedding_year] : [])])].sort();

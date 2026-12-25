@@ -17,7 +17,7 @@ export function useSubmit(fn: (f: FormData) => Promise<string | void>) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [done, setDone] = useState("");
   return { busy, error, done, onSubmit: async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setError(""); try { setDone((await fn(f)) ?? ""); } catch (x) { setError(errorText(x)); } setBusy(false); } };
 }
-export const FormError = ({ children }: { children: string }) => (children ? <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-sm text-erro">{children}</p> : null);
+export const FormError = ({ children }: { children: string }) => (children ? <p role="alert" className="rounded-md bg-erro-fundo px-4 py-3 text-sm text-erro">{children}</p> : null);
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const back = () => `${location.origin}/auth/confirmar`;
 // navegação completa: o servidor precisa ler os cookies da nova sessão

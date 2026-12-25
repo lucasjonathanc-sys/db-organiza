@@ -18,8 +18,8 @@ export function Photo({ path, url, alt = "", className }: { path?: string | null
 /** Visualização dentro do app: abrir em nova janela tiraria a pessoa do app instalado no iPhone. */
 function Viewer({ d, onClose }: { d: Row<"documents">; onClose: () => void }) {
   const url = useSigned(d.file_path);
-  return <Modal wide title={d.title} onClose={onClose}>{!url ? <Loading rows={2} /> : d.mime_type?.startsWith("image/") ? <Image unoptimized src={url} alt={d.title} width={1200} height={1200} className="h-auto w-full rounded-xl" />
-    : <>{d.mime_type === "application/pdf" && <iframe src={url} title={d.title} className="hidden h-[65dvh] w-full rounded-xl border border-fio sm:block" />}<p className="mt-4 text-center"><a className={btn()} href={url} target="_blank" rel="noopener noreferrer">Abrir {d.file_name ?? "arquivo"}</a></p></>}</Modal>;
+  return <Modal wide title={d.title} onClose={onClose}>{!url ? <Loading rows={2} /> : d.mime_type?.startsWith("image/") ? <Image unoptimized src={url} alt={d.title} width={1200} height={1200} className="h-auto w-full rounded-md" />
+    : <>{d.mime_type === "application/pdf" && <iframe src={url} title={d.title} className="hidden h-[65dvh] w-full rounded-md border border-fio sm:block" />}<p className="mt-4 text-center"><a className={btn()} href={url} target="_blank" rel="noopener noreferrer">Abrir {d.file_name ?? "arquivo"}</a></p></>}</Modal>;
 }
 export function DocRow({ d, sub }: { d: Row<"documents">; sub?: string }) {
   const del = useDelete(), toast = useToast(), [view, setView] = useState(false);

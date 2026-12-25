@@ -23,10 +23,10 @@ export function useNotices() {
   const list = rows.filter(n => wants(prefs, n, now)).sort((a, b) => (a.due_on ?? "0").localeCompare(b.due_on ?? "0"));
   return { ...q, list, unread: list.filter(n => !n.read_by.includes(me.user_id)) };
 }
-function Links({ onGo }: { onGo?: () => void }) {
+function Links({ onGo, big }: { onGo?: () => void; big?: boolean }) {
   const path = usePathname();
-  return <ul>{NAV.map((n, i) => { const on = path === n.href || path.startsWith(n.href + "/"); return <li key={n.href}>{n.group !== NAV[i - 1]?.group && i > 0 && <p className="px-3 pb-1 pt-4 text-[13px] text-suave" aria-hidden={!n.group.trim()}>{n.group}</p>}
-    <Link href={n.href} onClick={onGo} aria-current={on ? "page" : undefined} className={cx("flex min-h-10 items-center gap-3 rounded-xl px-3 py-1.5 transition-colors", on ? "bg-vinho font-medium text-branco" : "text-marrom hover:bg-bege/60")}><n.icon className="size-[18px] shrink-0" strokeWidth={1.6} />{n.label}</Link></li>; })}</ul>;
+  return <ul>{NAV.map((n, i) => { const on = path === n.href || path.startsWith(n.href + "/"), cut = i > 0 && n.group !== NAV[i - 1].group; return <li key={n.href} className={cx(cut && (big ? "mt-5" : "mt-4"))}>{cut && n.group.trim() && <p className="pb-1 text-[13px] text-g3">{n.group}</p>}
+    <Link href={n.href} onClick={onGo} aria-current={on ? "page" : undefined} className={cx("relative flex items-center transition-[color,translate] duration-200 hover:translate-x-1", big ? "min-h-12 font-titulo text-[2.35rem] leading-none tracking-tight" : "min-h-10 text-[15px]", on ? "font-semibold text-branco" : "text-bege hover:text-branco")}>{on && <i aria-hidden className={cx("corda-clara absolute top-1/2 h-2 -translate-y-1/2", big ? "-left-6 w-4" : "-left-5 w-3.5")} />}{n.label}</Link></li>; })}</ul>;
 }
 // "Hoje" e "bom dia" dependem do fuso do aparelho; o servidor roda em UTC. O conteúdo só é desenhado no navegador.
 const never = () => () => {};
@@ -35,20 +35,24 @@ export function Shell({ children }: { children: ReactNode }) {
   const onDevice = useOnDevice(), path = usePathname(), menu = useRef<HTMLDialogElement>(null), { couple, me, members, nameOf } = useCouple(), w = useWrite(), { unread } = useNotices();
   useEffect(() => { void w.run(() => supabase().rpc("refresh_my_notifications") as never); }, [w]);
   useEffect(() => { document.title = `${NAV.find(n => path.startsWith(n.href))?.label ?? "Avisos"} · Our Story 2028`; }, [path]);
-  const bell = <Link href="/notificacoes" aria-label={`Avisos: ${unread.length} não lidos`} className="relative inline-flex size-11 items-center justify-center rounded-full text-vinho hover:bg-bege/60"><Bell className="size-5" strokeWidth={1.6} />{unread.length > 0 && <span className="num absolute right-0.5 top-0.5 min-w-5 rounded-full bg-vinho px-1 text-center text-xs font-semibold leading-5 text-branco">{unread.length > 99 ? "99+" : unread.length}</span>}</Link>;
-  const foot = <div className="flex items-center gap-2 border-t border-fio pt-3"><div className="min-w-0 flex-1 px-2"><p className="truncate font-medium">{couple.name || members.map(m => nameOf(m.user_id)).join(" e ")}</p><p className="truncate text-[13px] text-suave">{me.user.email}</p></div><IconButton icon={LogOut} label="Sair" onClick={() => signOut()} /></div>;
+  const bell = <Link href="/notificacoes" aria-label={`Avisos: ${unread.length} não lidos`} className="relative inline-flex size-11 items-center justify-center rounded-md text-branco hover:bg-vinho"><Bell className="size-5" strokeWidth={1.6} />{unread.length > 0 && <span className="num absolute right-0.5 top-0.5 min-w-5 rounded-full bg-bege px-1 text-center text-xs font-semibold leading-5 text-vinho-escuro">{unread.length > 99 ? "99+" : unread.length}</span>}</Link>;
+  const foot = <div className="flex items-center gap-2 border-t border-vinho pt-3"><div className="min-w-0 flex-1"><p className="truncate font-medium">{couple.name || members.map(m => nameOf(m.user_id)).join(" e ")}</p><p className="truncate text-[13px] text-g3">{me.user.email}</p></div><IconButton icon={LogOut} label="Sair" light onClick={() => signOut()} /></div>;
   const quick = [NAV[0], NAV[6], NAV[7], NAV[2]];
   return (
     <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-vinho focus:px-4 focus:py-2 focus:text-branco">Pular para o conteúdo</a>
-      <aside className="nao-imprimir sticky top-0 hidden h-dvh flex-col gap-3 border-r border-fio bg-bege-claro p-4 lg:flex"><div className="flex items-center justify-between pl-3"><Link href="/painel" aria-label="Our Story 2028, início"><Brand /></Link>{bell}</div><nav aria-label="Principal" className="rolagem -mx-1 min-h-0 flex-1 overflow-y-auto px-1">{<Links />}</nav>{foot}</aside>
-      <header className="nao-imprimir sticky top-0 z-20 flex items-center justify-between border-b border-fio bg-off/95 px-4 pb-1.5 pt-[max(0.375rem,env(safe-area-inset-top))] backdrop-blur lg:hidden"><Link href="/painel" aria-label="Our Story 2028, início"><Brand className="text-[15px]" /></Link>{bell}</header>
-      <main id="conteudo" className="mx-auto w-full min-w-0 max-w-[82rem] px-4 pb-28 pt-6 sm:px-8 sm:pt-9 lg:pb-16">{onDevice ? children : <Loading />}</main>
-      <nav aria-label="Atalhos" className="nao-imprimir fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-fio bg-off pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {quick.map(n => { const on = path.startsWith(n.href); return <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={cx("flex min-h-15 flex-col items-center justify-center gap-0.5 text-xs", on ? "font-semibold text-vinho" : "text-suave")}><n.icon className="size-5" strokeWidth={on ? 2 : 1.6} />{n.label === "Dashboard" ? "Início" : n.label}</Link>; })}
-        <button type="button" onClick={() => menu.current?.showModal()} className="flex min-h-15 flex-col items-center justify-center gap-0.5 text-xs text-suave"><Menu className="size-5" strokeWidth={1.6} />Mais</button>
+      <aside className="nao-imprimir sticky top-0 hidden h-dvh flex-col gap-5 bg-vinho-escuro p-6 pb-4 text-branco lg:flex"><div className="flex items-center justify-between"><Link href="/painel" aria-label="Our Story 2028, início"><Brand light /></Link>{bell}</div><nav aria-label="Principal" className="rolagem -ml-6 min-h-0 flex-1 overflow-y-auto overflow-x-clip pl-6">{<Links />}</nav>{foot}</aside>
+      <header className="nao-imprimir sticky top-0 z-20 flex items-center justify-between bg-vinho px-[1.125rem] pb-1 pt-[max(0.25rem,env(safe-area-inset-top))] lg:hidden"><Link href="/painel" aria-label="Our Story 2028, início"><Brand light className="text-[14px]" /></Link>{bell}</header>
+      <main id="conteudo" className="pagina w-full min-w-0 pb-32 lg:min-h-dvh lg:pb-20">{onDevice ? children : <div className="pt-8"><Loading /></div>}</main>
+      <nav aria-label="Atalhos" className="nao-imprimir fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 bg-vinho-escuro pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {quick.map(n => { const on = path.startsWith(n.href); return <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={cx("relative flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] tracking-tight", on ? "font-semibold text-branco" : "text-bege")}>{on && <i aria-hidden className="corda-clara absolute inset-x-3 top-0 h-1.5" />}<n.icon className="size-5" strokeWidth={on ? 2 : 1.6} />{n.label === "Dashboard" ? "Início" : n.label}</Link>; })}
+        <button type="button" onClick={() => menu.current?.showModal()} className="flex min-h-16 flex-col items-center justify-center gap-1 text-[13px] text-bege"><Menu className="size-5" strokeWidth={1.6} />Mais</button>
       </nav>
-      <dialog ref={menu} aria-label="Menu" onClick={e => { if (e.target === menu.current) menu.current.close(); }} className="m-0 ml-auto h-dvh max-h-none w-[min(20rem,88vw)] max-w-none bg-bege-claro lg:hidden"><div className="flex h-full flex-col gap-3 p-4 pt-[max(1rem,env(safe-area-inset-top))]"><div className="flex items-center justify-between pl-3"><Brand /><IconButton icon={X} label="Fechar menu" onClick={() => menu.current?.close()} /></div><nav aria-label="Todos os módulos" className="min-h-0 flex-1 overflow-y-auto"><Links onGo={() => menu.current?.close()} /></nav>{foot}</div></dialog>
+      <dialog ref={menu} aria-label="Menu" className="m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-vinho-escuro text-branco lg:hidden"><div className="relative flex h-full flex-col gap-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/no.webp" alt="" aria-hidden className="pointer-events-none absolute left-[94%] top-[20%] w-[150%] max-w-none -translate-x-1/2 -translate-y-1/2 rotate-[72deg]" />
+        <div className="relative flex items-center justify-between px-[1.125rem]"><Brand light className="text-[14px]" /><IconButton icon={X} label="Fechar menu" light onClick={() => menu.current?.close()} /></div>
+        <nav aria-label="Todos os módulos" className="rolagem relative min-h-0 flex-1 overflow-y-auto overflow-x-clip px-9 pb-6"><Links big onGo={() => menu.current?.close()} /></nav><div className="relative px-[1.125rem]">{foot}</div></div></dialog>
     </div>
   );
 }

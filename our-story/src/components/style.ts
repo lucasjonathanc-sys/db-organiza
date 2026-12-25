@@ -4,9 +4,9 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export type Variant = "primary" | "secondary" | "ghost" | "danger";
 const VARIANT: Record<Variant, string> = {
   primary: "bg-vinho text-branco hover:bg-vinho-escuro",
-  secondary: "border border-fio bg-branco text-marrom hover:border-vinho hover:text-vinho",
+  secondary: "bg-bege text-vinho-escuro hover:bg-fio",
   ghost: "text-vinho hover:bg-bege-claro",
   danger: "bg-erro text-branco hover:brightness-90",
 };
 export const btn = (v: Variant = "primary", small = false) =>
-  cx("inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:opacity-55 whitespace-nowrap", small ? "min-h-9 px-3.5 text-sm" : "min-h-11 px-5 text-[15px]", VARIANT[v]);
+  cx("inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:opacity-55 whitespace-nowrap", small ? "min-h-10 px-3.5 text-sm" : "min-h-12 px-5 text-base", VARIANT[v]);
