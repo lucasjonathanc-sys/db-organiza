@@ -70,6 +70,22 @@
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
+/* Tabuleiro da lua de mel */
+.nuvem { animation: nuvem 26s ease-in-out infinite alternate; }
+.boia { transform-box: fill-box; transform-origin: 50% 100%; animation: boia 3.4s ease-in-out infinite alternate; }
+.pisca { animation: pisca 1.6s ease-in-out infinite alternate; }
+.fogos { transform-box: fill-box; transform-origin: center; animation: fogos 3.2s ease-out infinite; }
+.peao { animation: peao 0.9s ease-in-out infinite alternate; }
+.chamar::before { content: ""; position: absolute; inset: -0.5rem; border-radius: 99px; border: 3px solid currentColor; animation: chamar 1.8s ease-out infinite; }
+.confete { animation: confete 1.3s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+@keyframes nuvem { to { transform: translateX(46px); } }
+@keyframes boia { to { transform: translateY(-3px) scaleY(1.03); } }
+@keyframes pisca { from { opacity: 0.25; } }
+@keyframes fogos { from { transform: scale(0.1); opacity: 1; } 60% { opacity: 1; } to { transform: scale(1); opacity: 0; } }
+@keyframes peao { to { transform: translateY(-5px); } }
+@keyframes chamar { from { transform: scale(0.8); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes confete { from { transform: translate(0, 0) rotate(0); } to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+
 @media print {
   body { background: #fff; font-size: 11pt; }
   .nao-imprimir, dialog { display: none !important; }

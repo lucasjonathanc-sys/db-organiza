@@ -717,14 +717,14 @@ isOneToOne: false
                   ]
                 },"honeymoon_itinerary": {
                   Row: {
-                    "city": string | null,"couple_id": string,"created_at": string,"created_by": string | null,"day": number,"done": boolean,"id": string,"lat": number | null,"lng": number | null,"notes": string | null,"optional": boolean,"place": string | null,"sort": number,"start_time": string | null,"title": string,"trip_id": string,"updated_at": string,"updated_by": string | null
+                    "city": string | null,"couple_id": string,"created_at": string,"created_by": string | null,"day": number,"done": boolean,"id": string,"lat": number | null,"lng": number | null,"missions": number,"notes": string | null,"optional": boolean,"place": string | null,"sort": number,"start_time": string | null,"title": string,"trip_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "city"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"day": number,"done"?: boolean,"id"?: string,"lat"?: number | null,"lng"?: number | null,"notes"?: string | null,"optional"?: boolean,"place"?: string | null,"sort"?: number,"start_time"?: string | null,"title": string,"trip_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "city"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"day": number,"done"?: boolean,"id"?: string,"lat"?: number | null,"lng"?: number | null,"missions"?: number,"notes"?: string | null,"optional"?: boolean,"place"?: string | null,"sort"?: number,"start_time"?: string | null,"title": string,"trip_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "city"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"day"?: number,"done"?: boolean,"id"?: string,"lat"?: number | null,"lng"?: number | null,"notes"?: string | null,"optional"?: boolean,"place"?: string | null,"sort"?: number,"start_time"?: string | null,"title"?: string,"trip_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "city"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"day"?: number,"done"?: boolean,"id"?: string,"lat"?: number | null,"lng"?: number | null,"missions"?: number,"notes"?: string | null,"optional"?: boolean,"place"?: string | null,"sort"?: number,"start_time"?: string | null,"title"?: string,"trip_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
