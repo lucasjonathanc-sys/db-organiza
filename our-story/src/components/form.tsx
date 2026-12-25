@@ -65,14 +65,14 @@ function Thumb({ src, onRemove }: { src: string | File; onRemove: () => void }) 
   const [local, setLocal] = useState<string>();
   useEffect(() => { if (src instanceof File) { const u = URL.createObjectURL(src); setLocal(u); return () => URL.revokeObjectURL(u); } }, [src]);
   const url = local ?? signed;
-  return <span className="relative block size-24 overflow-hidden rounded-md bg-bege-claro">{url && <Image unoptimized fill src={url} alt="" className="object-cover" />}<button type="button" onClick={onRemove} aria-label="Remover imagem" className="absolute right-1 top-1 flex size-7 items-center justify-center rounded-full bg-marrom/80 text-branco"><X className="size-4" /></button></span>;
+  return <span className="relative block size-24 overflow-hidden rounded-xl bg-bege-claro">{url && <Image unoptimized fill src={url} alt="" className="object-cover" />}<button type="button" onClick={onRemove} aria-label="Remover imagem" className="absolute right-1 top-1 flex size-7 items-center justify-center rounded-full bg-marrom/80 text-branco"><X className="size-4" /></button></span>;
 }
 function Images({ value, onChange, many, id }: { value: FV; onChange: (v: FV) => void; many: boolean; id: string }) {
   const list = (many ? value : value ? [value] : []) as (string | File)[];
   return (
     <div className="flex flex-wrap gap-2">
       {list.map((s, i) => <Thumb key={typeof s === "string" ? s : s.name + i} src={s} onRemove={() => onChange(many ? list.filter((_, j) => j !== i) : null)} />)}
-      {(many || !list.length) && <label className="flex size-24 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-g3 text-center text-[13px] text-suave hover:border-vinho hover:text-vinho has-focus-visible:outline-2 has-focus-visible:outline-vinho"><ImagePlus className="size-5" />Adicionar<input id={id} type="file" accept="image/*" multiple={many} className="sr-only" onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; if (fs.length) onChange(many ? [...list, ...fs] : fs[0]); }} /></label>}
+      {(many || !list.length) && <label className="flex size-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-g3 text-center text-[13px] text-suave hover:border-vinho hover:text-vinho has-focus-visible:outline-2 has-focus-visible:outline-vinho"><ImagePlus className="size-5" />Adicionar<input id={id} type="file" accept="image/*" multiple={many} className="sr-only" onChange={e => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; if (fs.length) onChange(many ? [...list, ...fs] : fs[0]); }} /></label>}
     </div>
   );
 }

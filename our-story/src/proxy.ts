@@ -30,4 +30,4 @@ export async function proxy(req: NextRequest) {
   if (data?.claims && (path === "/" || path === "/entrar" || path === "/cadastro")) return go("/painel");
   return res;
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|icon|apple-icon|manifest.webmanifest|robots.txt|sw.js|offline.html|no.webp).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|icon|apple-icon|manifest.webmanifest|robots.txt|sw.js|offline.html).*)"] };

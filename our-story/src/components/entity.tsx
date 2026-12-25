@@ -46,9 +46,9 @@ export function EntityList<T extends Table>({ table, one, fields, columns, filte
   return (
     <div>
       <div className="nao-imprimir mb-4 flex flex-wrap items-center gap-2">
-        {title && <h2 className="mr-auto font-medium">{title}</h2>}
-        {!compact && base.length > 0 && <label className="relative min-w-48 flex-1 sm:max-w-xs"><Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-suave" /><input type="search" aria-label="Pesquisar" placeholder="Pesquisar" value={text} onChange={e => setText(e.target.value)} className="campo pl-10" /></label>}
-        {!compact && base.length > 0 && filters.map(f => <select key={f.key} aria-label={f.label} value={fv[f.key] ?? ""} onChange={e => setFv(o => ({ ...o, [f.key]: e.target.value }))} className={cx("campo w-auto! max-w-44 py-2 sm:text-sm!", fv[f.key] && "border-vinho! text-vinho")}><option value="">{f.label}</option>{f.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>)}
+        {title && <h2 className="mr-auto text-[1.45rem] font-semibold">{title}</h2>}
+        {!compact && base.length > 0 && <label className="relative min-w-48 flex-1 sm:max-w-xs"><Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-suave" /><input type="search" aria-label="Pesquisar" placeholder="Pesquisar" value={text} onChange={e => setText(e.target.value)} className="campo rounded-full! pl-10" /></label>}
+        {!compact && base.length > 0 && filters.map(f => <select key={f.key} aria-label={f.label} value={fv[f.key] ?? ""} onChange={e => setFv(o => ({ ...o, [f.key]: e.target.value }))} className={cx("campo w-auto! max-w-44 rounded-full! py-2 sm:text-sm!", fv[f.key] && "border-vinho! text-vinho")}><option value="">{f.label}</option>{f.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>)}
         {!title && <span className="grow" />}
         {toolbar?.(rows)}
         {exportName && base.length > 0 && <><Button small variant="secondary" icon={Download} onClick={() => toCSV(sheet())}>CSV</Button><Button small variant="secondary" icon={Download} onClick={() => toExcel(exportName, [sheet()])}>Excel</Button><IconButton icon={Printer} label="Imprimir" onClick={() => window.print()} /></>}

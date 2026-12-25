@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, Check, ChevronLeft, Loader2, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Check, ChevronLeft, Inbox, Loader2, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
@@ -14,18 +14,17 @@ export function Button({ variant = "primary", small, busy, icon: Icon, children,
     </button>
   );
 }
-export function IconButton({ icon: Icon, label, className, light, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: LucideIcon; label: string; light?: boolean }) {
-  return <button type="button" aria-label={label} title={label} {...p} className={cx("inline-flex size-10 shrink-0 items-center justify-center rounded-md transition-colors disabled:opacity-50", light ? "text-branco hover:bg-vinho-escuro/60" : "text-suave hover:bg-bege hover:text-vinho", className)}><Icon className="size-[18px]" /></button>;
+export function IconButton({ icon: Icon, label, className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: LucideIcon; label: string }) {
+  return <button type="button" aria-label={label} title={label} {...p} className={cx("inline-flex size-10 shrink-0 items-center justify-center rounded-full text-suave transition-colors hover:bg-bege-claro hover:text-vinho disabled:opacity-50", className)}><Icon className="size-[18px]" /></button>;
 }
 
-/** Seção de página: título grande e um fio em cima, sem caixa. `className="cartao"` quando precisa se destacar. */
 export function Card({ title, action, children, className, sub }: { title?: ReactNode; sub?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("min-w-0 border-t-2 border-vinho pb-6 pt-4", className)}>
+    <section className={cx("cartao min-w-0 p-5 sm:p-6", className)}>
       {(title || action) && (
-        <header className="mb-5 flex items-start justify-between gap-3">
-          <div className="min-w-0"><h2>{title}</h2>{sub && <p className="mt-1.5 text-sm text-suave">{sub}</p>}</div>
-          {action && <div className="-mr-2 -mt-1.5 shrink-0">{action}</div>}
+        <header className="mb-4 flex items-start justify-between gap-3">
+          <div className="min-w-0"><h2 className="text-[1.45rem] font-semibold">{title}</h2>{sub && <p className="text-sm text-suave">{sub}</p>}</div>
+          {action && <div className="shrink-0">{action}</div>}
         </header>
       )}
       {children}
@@ -33,27 +32,22 @@ export function Card({ title, action, children, className, sub }: { title?: Reac
   );
 }
 
-/** Cada página abre com um campo de vinho de borda a borda, o título enorme e um pedaço do nó. */
-const TURNS = [52, 66, 234];
 export function PageHeader({ title, sub, children, back }: { title: string; sub?: ReactNode; children?: ReactNode; back?: { href: string; label: string } }) {
-  const path = usePathname(), turn = TURNS[[...path].reduce((n, c) => n + c.charCodeAt(0), 0) % TURNS.length], long = title.length > 14;
   return (
-    <header className="palco mb-8">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <div aria-hidden className="pointer-events-none absolute left-[95%] top-[13%] w-[29rem] -translate-x-1/2 -translate-y-1/2 sm:left-[80%] sm:top-[34%] sm:w-[62rem]" style={{ rotate: `${turn}deg` }}><img src="/no.webp" alt="" className="puxar w-full max-w-none" /></div>
-      <div className="dentro relative flex min-h-[17rem] flex-col justify-end pb-6 pt-24 sm:min-h-[21rem] sm:pb-9">
-        {back && <Link href={back.href} className="mb-auto inline-flex min-h-11 items-center gap-1 self-start rounded-md bg-vinho pr-3 text-bege hover:text-branco"><ChevronLeft className="size-4" />{back.label}</Link>}
-        <h1 key={title} className={cx("subir max-w-[14ch] [overflow-wrap:anywhere]", long ? "text-[clamp(3.1rem,14vw,7rem)]" : "text-[clamp(4.2rem,20vw,9.5rem)]")} style={{ lineHeight: 0.86 }}><span>{title}</span></h1>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">{sub && <p className="max-w-md text-bege">{sub}</p>}
-          {children && <div className="acoes nao-imprimir flex flex-wrap gap-2">{children}</div>}</div>
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0 max-w-2xl">
+        {back && <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-sm text-suave hover:text-vinho"><ChevronLeft className="size-4" />{back.label}</Link>}
+        <h1 className="text-[2.4rem] font-medium sm:text-5xl">{title}</h1>
+        {sub && <p className="mt-1.5 text-suave">{sub}</p>}
       </div>
+      {children && <div className="nao-imprimir flex flex-wrap gap-2">{children}</div>}
     </header>
   );
 }
 
 type Tone = "neutral" | "wine" | "ok" | "warn" | "bad";
 const TONE: Record<Tone, string> = { neutral: "bg-bege-claro text-marrom", wine: "bg-vinho text-branco", ok: "bg-ok-fundo text-ok", warn: "bg-alerta-fundo text-alerta", bad: "bg-erro-fundo text-erro" };
-export const Badge = ({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) => <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-[13px] font-medium", TONE[tone])}>{children}</span>;
+export const Badge = ({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) => <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-medium", TONE[tone])}>{children}</span>;
 const TONES: Record<string, Tone> = {
   confirmed: "ok", paid: "ok", done: "ok", delivered: "ok", booked: "ok", contracted: "wine", partially_paid: "wine", bought: "wine",
   declined: "bad", late: "bad", high: "wine", awaiting: "warn", awaiting_approval: "warn", waiting: "warn", pending: "warn",
@@ -62,25 +56,25 @@ export const toneOf = (v: string | null | undefined): Tone => TONES[v ?? ""] ?? 
 
 export function Progress({ value, label, className }: { value: number; label: string; className?: string }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
-  return <div role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} className={cx("h-3 rounded-full bg-bege", className)}><div className="corda h-full transition-[width] duration-700" style={{ width: `${v}%` }} /></div>;
+  return <div role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} className={cx("h-2 overflow-hidden rounded-full bg-bege", className)}><div className="h-full rounded-full bg-vinho transition-[width] duration-500" style={{ width: `${v}%` }} /></div>;
 }
 
 export function Stat({ label, value, hint, tone, children }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "bad"; children?: ReactNode }) {
   return (
-    <div className="dado min-w-0 border-t-2 border-vinho pb-3 pt-3">
+    <div className="cartao min-w-0 p-5">
       <p className="text-sm text-suave">{label}</p>
-      <p className={cx("num mt-1.5 font-titulo text-[2.1rem] font-medium leading-none tracking-tight [overflow-wrap:anywhere] sm:text-[2.7rem]", tone === "bad" ? "text-erro" : "text-vinho")}>{value}</p>
+      <p className={cx("num mt-1 text-[1.35rem] font-semibold leading-tight [overflow-wrap:anywhere] sm:text-2xl", tone === "bad" ? "text-erro" : "text-marrom")}>{value}</p>
       {hint && <p className="mt-1 text-[13px] leading-snug text-suave">{hint}</p>}{children}
     </div>
   );
 }
 
-export function Empty({ title, children, action, icon: Icon }: { title: string; children?: ReactNode; action?: ReactNode; icon?: LucideIcon }) {
+export function Empty({ title, children, action, icon: Icon = Inbox }: { title: string; children?: ReactNode; action?: ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="rounded-card bg-bege px-6 pb-7 pt-8 sm:px-10 sm:py-12">
-      {Icon && <Icon className="mb-4 size-8 text-vinho" strokeWidth={1.5} />}
-      <p className="max-w-[16ch] font-titulo text-[2.7rem] font-medium leading-[0.92] tracking-tight text-vinho sm:text-6xl">{title}</p>
-      {children && <p className="mt-3 max-w-md">{children}</p>}{action && <div className="mt-6">{action}</div>}
+    <div className="flex flex-col items-center rounded-card border border-dashed border-fio px-6 py-12 text-center">
+      <Icon className="mb-3 size-7 text-g3" strokeWidth={1.5} />
+      <p className="font-titulo text-2xl font-semibold text-vinho">{title}</p>
+      {children && <p className="mt-1 max-w-md text-sm text-suave">{children}</p>}{action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -88,7 +82,7 @@ export const Loading = ({ rows = 4 }: { rows?: number }) => <div role="status" a
 export function ErrorBox({ error, retry }: { error: unknown; retry?: () => void }) {
   return <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card bg-erro-fundo p-4 text-erro"><AlertTriangle className="size-5 shrink-0" /><p className="min-w-0 flex-1">{errorText(error)}</p>{retry && <Button small variant="secondary" onClick={retry}>Tentar de novo</Button>}</div>;
 }
-export const Note = ({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warn" }) => <p className={cx("rounded-md px-4 py-3 text-sm", tone === "warn" ? "bg-alerta-fundo text-alerta" : "bg-bege-claro text-marrom")}>{children}</p>;
+export const Note = ({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "warn" }) => <p className={cx("rounded-xl px-4 py-3 text-sm", tone === "warn" ? "bg-alerta-fundo text-alerta" : "bg-bege-claro text-marrom")}>{children}</p>;
 
 export function Modal({ title, onClose, children, wide, dirty }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; dirty?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null), id = useId(), ask = useConfirm();
@@ -97,8 +91,8 @@ export function Modal({ title, onClose, children, wide, dirty }: { title: string
   return (
     <dialog ref={ref} aria-labelledby={id} onCancel={e => { if (e.target === ref.current) { e.preventDefault(); void close(); } }}
       className={cx("m-0 h-dvh max-h-none w-full max-w-none bg-transparent sm:m-auto sm:h-fit sm:max-h-[90dvh]", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
-      <div className="flex h-full flex-col overflow-hidden bg-off pb-[env(safe-area-inset-bottom)] sm:max-h-[90dvh] sm:rounded-card">
-        <header className="flex items-center justify-between gap-3 bg-vinho px-5 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:pt-3"><h2 id={id} className="min-w-0 text-[2rem] text-branco">{title}</h2><IconButton icon={X} label="Fechar" light onClick={close} /></header>
+      <div className="flex h-full flex-col overflow-hidden bg-off sm:max-h-[90dvh] sm:rounded-card">
+        <header className="flex items-center justify-between gap-3 border-b border-fio px-5 py-3"><h2 id={id} className="min-w-0 truncate text-2xl font-semibold">{title}</h2><IconButton icon={X} label="Fechar" onClick={close} /></header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">{children}</div>
       </div>
     </dialog>
@@ -125,12 +119,12 @@ export function Feedback({ children }: { children: ReactNode }) {
       {children}
       {q && (
         <dialog ref={d} role="alertdialog" aria-label={q.title} onCancel={e => { e.preventDefault(); e.stopPropagation(); answer(false); }} className="m-auto w-[min(26rem,92vw)] rounded-card bg-off p-6">
-          <div><h2 className="text-4xl">{q.title}</h2>{q.body && <p className="mt-2 text-suave">{q.body}</p>}
+          <div><h2 className="text-2xl font-semibold">{q.title}</h2>{q.body && <p className="mt-2 text-suave">{q.body}</p>}
             <div className="mt-6 flex flex-wrap justify-end gap-2"><Button variant="secondary" onClick={() => answer(false)}>Voltar</Button><Button variant={q.danger === false ? "primary" : "danger"} onClick={() => answer(true)}>{q.confirm ?? "Confirmar"}</Button></div></div>
         </dialog>
       )}
       <div ref={box} popover="manual" role="status" aria-live="polite" className="nao-imprimir fixed inset-x-0 bottom-20 top-auto m-auto w-fit max-w-[92vw] space-y-2 bg-transparent md:bottom-6">
-        {msgs.map(x => <p key={x.id} className={cx("flex items-center gap-2 rounded-md px-4 py-3 text-branco shadow-card", x.bad ? "bg-erro" : "bg-marrom")}>{x.bad ? <AlertTriangle className="size-4 shrink-0" /> : <Check className="size-4 shrink-0" />}{x.m}</p>)}
+        {msgs.map(x => <p key={x.id} className={cx("flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm text-branco shadow-card", x.bad ? "bg-erro" : "bg-marrom")}>{x.bad ? <AlertTriangle className="size-4 shrink-0" /> : <Check className="size-4 shrink-0" />}{x.m}</p>)}
       </div>
     </Ctx.Provider>
   );
@@ -145,15 +139,15 @@ export function Tabs({ tabs, label }: { tabs: readonly (readonly [string, string
   const tab = useTab(tabs[0][0]), path = usePathname(), ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const n = ref.current, a = n?.querySelector<HTMLElement>("[aria-current]"); if (n && a) n.scrollLeft = a.offsetLeft - 40; }, [tab]);
   return (
-    <nav aria-label={label} className="abas largo nao-imprimir mb-8 bg-vinho-escuro">
-      <div ref={ref} className="rolagem relative mx-auto flex max-w-[83rem] gap-6 overflow-x-auto px-[1.125rem] sm:px-10">
+    <nav aria-label={label} className="nao-imprimir relative -mx-4 mb-6 border-b border-fio sm:mx-0">
+      <div ref={ref} className="rolagem relative flex gap-1 overflow-x-auto px-4 sm:px-0">
         {tabs.map(([k, l]) => <Link key={k} scroll={false} href={k === tabs[0][0] ? path : `${path}?aba=${k}`} aria-current={tab === k ? "page" : undefined}
-          className={cx("relative flex min-h-13 items-center whitespace-nowrap transition-colors", tab === k ? "font-semibold text-branco aba-atual" : "text-bege hover:text-branco")}>{l}</Link>)}
+          className={cx("-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 transition-colors", tab === k ? "border-vinho font-semibold text-vinho" : "border-transparent text-suave hover:text-vinho")}>{l}</Link>)}
       </div>
     </nav>
   );
 }
 export function Segmented({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: readonly (readonly [string, string])[]; label: string }) {
-  return <div role="group" aria-label={label} className="rolagem flex max-w-full overflow-x-auto rounded-md bg-bege p-1">{options.map(([k, l]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={cx("min-h-10 whitespace-nowrap rounded px-3.5 text-sm transition-colors", value === k ? "bg-vinho font-medium text-branco" : "text-marrom hover:text-vinho")}>{l}</button>)}</div>;
+  return <div role="group" aria-label={label} className="rolagem flex max-w-full overflow-x-auto rounded-full bg-bege-claro p-1">{options.map(([k, l]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={cx("min-h-9 whitespace-nowrap rounded-full px-3.5 text-sm transition-colors", value === k ? "bg-vinho font-medium text-branco" : "text-marrom hover:text-vinho")}>{l}</button>)}</div>;
 }
 export const useGo = () => { const r = useRouter(); return r.push; };
