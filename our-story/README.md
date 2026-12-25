@@ -12,7 +12,7 @@ São duas contas gratuitas: Supabase (dados) e Vercel (site). O GitHub Pages nã
 
 1. Em [supabase.com](https://supabase.com), crie um projeto. Escolha a região São Paulo.
 2. Aplique o banco de uma destas formas:
-   - **Pelo site:** em *SQL Editor*, cole e execute `supabase/migrations/20261225000001_esquema.sql` e depois `20261225000002_regras.sql`, nesta ordem e uma única vez.
+   - **Pelo site:** em *SQL Editor*, cole e execute os três arquivos de `supabase/migrations`, na ordem dos números e uma única vez cada (`…001_esquema`, `…002_regras`, `…003_perguntas_iniciais`). Quem já aplicou os dois primeiros executa só o terceiro.
    - **Pelo terminal:** `npx supabase login`, `npx supabase link --project-ref SEU_PROJETO` e `npx supabase db push`.
 3. Em *Authentication → Sign In / Providers → Email*, **desligue "Confirm email"**. Assim a conta entra direto, sem link por e-mail.
 4. Em *Project Settings → API Keys*, anote a URL e a chave *publishable*. Nunca use a chave *secret* em variáveis que começam com `NEXT_PUBLIC_`.
@@ -29,7 +29,7 @@ São duas contas gratuitas: Supabase (dados) e Vercel (site). O GitHub Pages nã
 2. Toque em **Compartilhar → Adicionar à Tela de Início**.
 3. Abra pelo ícone e entre com e-mail e senha.
 
-Uma pessoa cria a conta e o espaço, gera o convite e manda o link pelo WhatsApp. A outra abre, cria a conta e aceita. Se já estiver no app instalado, também pode colar o link em "Recebeu um convite do seu par?".
+Uma pessoa cria a conta, responde às perguntas iniciais (nomes, ano e época do casamento, cidade, estilo, convidados, o que já está resolvido e dinheiro), gera o convite e manda o link pelo WhatsApp. A outra abre, cria a conta e aceita. Se já estiver no app instalado, também pode colar o link em "Recebeu um convite do seu par?".
 
 Depois que os dois entrarem, desligue *Allow new users to sign up* no Supabase para ninguém mais criar conta.
 
@@ -79,6 +79,8 @@ npm run test:e2e
 
 - `supabase/migrations`: tabelas, permissões e regras. Cada linha pertence a um casal e o banco (RLS) só entrega para os dois.
 - `src/lib/finance.ts`: todas as contas. Cada valor conta uma vez: **pago** vem dos lançamentos; **pendente** é o saldo do que foi contratado; **estimado** é o que ainda não foi fechado.
+- `src/lib/when.ts`: data aproximada. O casal pode responder só o ano, a época, o mês ou o dia. Sem o dia certo, os prazos contam com o começo do período.
+- `src/components/onboarding.tsx`: perguntas iniciais. Nada é preenchido por conta própria: o que for pulado aparece como "A definir".
 - `src/lib/data.tsx`: leitura, gravação e tempo real.
 - `src/app/(app)`: uma pasta por módulo. `src/app/api`: pesquisa de lugares, rota, câmbio e rotina diária.
 - O app não acessa banco, não move dinheiro, não contrata e não paga. O saldo da reserva é o que vocês registram.

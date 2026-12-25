@@ -12,6 +12,7 @@ import { Chart, HBars } from "./charts";
 import { EntityList, useDelete } from "./entity";
 import { Attachments } from "./files";
 import { EntityForm, FormFields, useForm, useToggle, type Field, type Values } from "./form";
+import { planDate } from "@/lib/when";
 import { PayForm } from "./pay";
 import { Badge, Button, btn, Card, cx, Empty, ErrorBox, IconButton, Loading, Modal, Note, Progress, Segmented, Stat, toneOf, useConfirm, useToast } from "./ui";
 
@@ -24,7 +25,7 @@ const allPending = (f: F) => {
 };
 /** Projeção mês a mês até o casamento, no ritmo informado. */
 function useProjection(f: F) {
-  const { couple, wedding } = useCouple(), now = today().slice(0, 7), end = (wedding.wedding_date ?? "2028-12-31").slice(0, 7), balance = savingsBalance(f.savings), avg = monthlyAverage(f.savings, now), months = Math.max(0, monthsBetween(now + "-01", end + "-01")), rate = avg ?? couple.monthly_savings_target ?? null;
+  const { couple, wedding } = useCouple(), now = today().slice(0, 7), end = (planDate(wedding) ?? "2028-12-31").slice(0, 7), balance = savingsBalance(f.savings), avg = monthlyAverage(f.savings, now), months = Math.max(0, monthsBetween(now + "-01", end + "-01")), rate = avg ?? couple.monthly_savings_target ?? null;
   return { end, months, balance, avg, rate, byAvg: avg != null, final: rate == null ? null : project(balance, rate, months), atTarget: couple.monthly_savings_target == null ? null : project(balance, couple.monthly_savings_target, months) };
 }
 

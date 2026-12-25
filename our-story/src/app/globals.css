@@ -53,9 +53,13 @@
   .campo[aria-invalid="true"] { @apply border-erro; }
   .cartao { @apply rounded-card border border-fio/70 bg-branco shadow-card; }
   .num { font-variant-numeric: tabular-nums; }
+  .surge { animation: surge 0.35s ease-out both; }
   .rolagem { scrollbar-width: none; }
   .rolagem::-webkit-scrollbar { display: none; }
 }
+
+@keyframes surge { from { opacity: 0; transform: translateY(0.5rem); } }
+@media (prefers-reduced-motion: reduce) { .surge { animation: none; } }
 
 .leaflet-container { font-family: var(--font-sans); background: var(--color-bege-claro); }
 .leaflet-tile-pane { filter: sepia(0.25) saturate(0.75); }

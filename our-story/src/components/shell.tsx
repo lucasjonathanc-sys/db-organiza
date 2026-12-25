@@ -29,7 +29,8 @@ function Links({ onGo }: { onGo?: () => void }) {
     <Link href={n.href} onClick={onGo} aria-current={on ? "page" : undefined} className={cx("flex min-h-10 items-center gap-3 rounded-xl px-3 py-1.5 transition-colors", on ? "bg-vinho font-medium text-branco" : "text-marrom hover:bg-bege/60")}><n.icon className="size-[18px] shrink-0" strokeWidth={1.6} />{n.label}</Link></li>; })}</ul>;
 }
 // "Hoje" e "bom dia" dependem do fuso do aparelho; o servidor roda em UTC. O conteúdo só é desenhado no navegador.
-const never = () => () => {}, useOnDevice = () => useSyncExternalStore(never, () => true, () => false);
+const never = () => () => {};
+export const useOnDevice = () => useSyncExternalStore(never, () => true, () => false);
 export function Shell({ children }: { children: ReactNode }) {
   const onDevice = useOnDevice(), path = usePathname(), menu = useRef<HTMLDialogElement>(null), { couple, me, members, nameOf } = useCouple(), w = useWrite(), { unread } = useNotices();
   useEffect(() => { void w.run(() => supabase().rpc("refresh_my_notifications") as never); }, [w]);

@@ -7,7 +7,7 @@ import { hasPos, mapsLink, MapView } from "@/components/map";
 import { Badge, Button, btn, Empty, ErrorBox, Loading, Note, PageHeader, Tabs, toneOf, useTab } from "@/components/ui";
 import { QuoteList, VendorList } from "@/components/vendors";
 import { api } from "@/lib/api";
-import { useRows, useWrite } from "@/lib/data";
+import { useCouple, useRows, useWrite } from "@/lib/data";
 import { visitFields } from "@/lib/fields";
 import { brl, fmtDate, fmtTime, igLink, safeUrl } from "@/lib/format";
 import { CITIES, DEAL, label } from "@/lib/labels";
@@ -21,7 +21,7 @@ export default function Page() {
     {tab === "salvos" ? <VendorList /> : tab === "pesquisar" ? <Finder /> : tab === "comparar" ? <Compare /> : tab === "orcamentos" ? <QuoteList /> : tab === "visitas" ? <Visits /> : <VendorMap />}</>;
 }
 function Finder() {
-  const [type, setType] = useState("espaco"), [city, setCity] = useState("Santos"), [r, setR] = useState<{ places: Place[]; provider: string | null } | null>(null), [error, setError] = useState<unknown>(null), [busy, setBusy] = useState(false), [asked, setAsked] = useState({ type: "", city: "" });
+  const [type, setType] = useState("espaco"), [city, setCity] = useState(useCouple().wedding.city || "Santos"), [r, setR] = useState<{ places: Place[]; provider: string | null } | null>(null), [error, setError] = useState<unknown>(null), [busy, setBusy] = useState(false), [asked, setAsked] = useState({ type: "", city: "" });
   const saved = useRows("vendors"), cats = useRows("budget_categories"), w = useWrite(), t = PLACE_TYPES.find(x => x.key === type)!, at = PLACE_TYPES.find(x => x.key === asked.type);
   const go = async () => { setBusy(true); setError(null); setR(null); setAsked({ type, city }); try { setR(await api(`/api/lugares?tipo=${type}&cidade=${encodeURIComponent(city)}`)); } catch (e) { setError(e); } setBusy(false); };
   const save = (p: Place) => { const { photo: _, ...rest } = p; return w.insert("vendors", { ...rest, category_id: cats.rows.find(c => c.project === "wedding" && c.name === at?.category)?.id ?? null, is_venue: !!at?.venue, status: "researching" }, "Fornecedor salvo"); };

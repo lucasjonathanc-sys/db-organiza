@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"couple_members": {
                   Row: {
-                    "couple_id": string,"dashboard_config": NonNullable<Json>,"joined_at": string,"monthly_target": number | null,"notification_prefs": NonNullable<Json>,"user_id": string
+                    "couple_id": string,"dashboard_config": NonNullable<Json>,"joined_at": string,"monthly_target": number | null,"notification_prefs": NonNullable<Json>,"role": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "couple_id": string,"dashboard_config"?: NonNullable<Json>,"joined_at"?: string,"monthly_target"?: number | null,"notification_prefs"?: NonNullable<Json>,"user_id": string
+                    "couple_id": string,"dashboard_config"?: NonNullable<Json>,"joined_at"?: string,"monthly_target"?: number | null,"notification_prefs"?: NonNullable<Json>,"role"?: string | null,"user_id": string
                   }
                   Update: {
-                    "couple_id"?: string,"dashboard_config"?: NonNullable<Json>,"joined_at"?: string,"monthly_target"?: number | null,"notification_prefs"?: NonNullable<Json>,"user_id"?: string
+                    "couple_id"?: string,"dashboard_config"?: NonNullable<Json>,"joined_at"?: string,"monthly_target"?: number | null,"notification_prefs"?: NonNullable<Json>,"role"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -143,14 +143,14 @@ isOneToOne: true
                   ]
                 },"couples": {
                   Row: {
-                    "annual_savings_target": number | null,"created_at": string,"created_by": string | null,"engagement_date": string | null,"home_budget": number | null,"honeymoon_budget": number | null,"honeymoon_destination": string | null,"id": string,"initial_budget": number | null,"monthly_savings_target": number | null,"name": string,"onboarding_done": boolean,"onboarding_step": number,"savings_goal": number | null,"updated_at": string
+                    "annual_savings_target": number | null,"bride_name": string | null,"created_at": string,"created_by": string | null,"engagement_date": string | null,"groom_name": string | null,"home_budget": number | null,"honeymoon_budget": number | null,"honeymoon_destination": string | null,"id": string,"initial_budget": number | null,"monthly_savings_target": number | null,"name": string,"onboarding_done": boolean,"onboarding_step": number,"savings_goal": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "annual_savings_target"?: number | null,"created_at"?: string,"created_by"?: string | null,"engagement_date"?: string | null,"home_budget"?: number | null,"honeymoon_budget"?: number | null,"honeymoon_destination"?: string | null,"id"?: string,"initial_budget"?: number | null,"monthly_savings_target"?: number | null,"name"?: string,"onboarding_done"?: boolean,"onboarding_step"?: number,"savings_goal"?: number | null,"updated_at"?: string
+                    "annual_savings_target"?: number | null,"bride_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_date"?: string | null,"groom_name"?: string | null,"home_budget"?: number | null,"honeymoon_budget"?: number | null,"honeymoon_destination"?: string | null,"id"?: string,"initial_budget"?: number | null,"monthly_savings_target"?: number | null,"name"?: string,"onboarding_done"?: boolean,"onboarding_step"?: number,"savings_goal"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "annual_savings_target"?: number | null,"created_at"?: string,"created_by"?: string | null,"engagement_date"?: string | null,"home_budget"?: number | null,"honeymoon_budget"?: number | null,"honeymoon_destination"?: string | null,"id"?: string,"initial_budget"?: number | null,"monthly_savings_target"?: number | null,"name"?: string,"onboarding_done"?: boolean,"onboarding_step"?: number,"savings_goal"?: number | null,"updated_at"?: string
+                    "annual_savings_target"?: number | null,"bride_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"engagement_date"?: string | null,"groom_name"?: string | null,"home_budget"?: number | null,"honeymoon_budget"?: number | null,"honeymoon_destination"?: string | null,"id"?: string,"initial_budget"?: number | null,"monthly_savings_target"?: number | null,"name"?: string,"onboarding_done"?: boolean,"onboarding_step"?: number,"savings_goal"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1225,14 +1225,14 @@ isOneToOne: false
                   ]
                 },"wedding_profiles": {
                   Row: {
-                    "address": string | null,"ceremony_type": string | null,"city": string | null,"couple_id": string,"created_at": string,"created_by": string | null,"estimated_guests": number | null,"id": string,"lat": number | null,"lng": number | null,"notes": string | null,"palette": (string)[],"rain_plan": string | null,"reference_paths": (string)[],"style": string | null,"updated_at": string,"updated_by": string | null,"venue": string | null,"wedding_date": string | null,"wedding_time": string | null
+                    "address": string | null,"ceremony_type": string | null,"city": string | null,"couple_id": string,"created_at": string,"created_by": string | null,"estimated_guests": number | null,"id": string,"lat": number | null,"lng": number | null,"notes": string | null,"palette": (string)[],"rain_plan": string | null,"reference_paths": (string)[],"style": string | null,"updated_at": string,"updated_by": string | null,"venue": string | null,"wedding_date": string | null,"wedding_month": number | null,"wedding_period": number | null,"wedding_time": string | null,"wedding_year": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"ceremony_type"?: string | null,"city"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"estimated_guests"?: number | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"notes"?: string | null,"palette"?: (string)[],"rain_plan"?: string | null,"reference_paths"?: (string)[],"style"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"venue"?: string | null,"wedding_date"?: string | null,"wedding_time"?: string | null
+                    "address"?: string | null,"ceremony_type"?: string | null,"city"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"estimated_guests"?: number | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"notes"?: string | null,"palette"?: (string)[],"rain_plan"?: string | null,"reference_paths"?: (string)[],"style"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"venue"?: string | null,"wedding_date"?: string | null,"wedding_month"?: number | null,"wedding_period"?: number | null,"wedding_time"?: string | null,"wedding_year"?: number | null
                   }
                   Update: {
-                    "address"?: string | null,"ceremony_type"?: string | null,"city"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"estimated_guests"?: number | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"notes"?: string | null,"palette"?: (string)[],"rain_plan"?: string | null,"reference_paths"?: (string)[],"style"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"venue"?: string | null,"wedding_date"?: string | null,"wedding_time"?: string | null
+                    "address"?: string | null,"ceremony_type"?: string | null,"city"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"estimated_guests"?: number | null,"id"?: string,"lat"?: number | null,"lng"?: number | null,"notes"?: string | null,"palette"?: (string)[],"rain_plan"?: string | null,"reference_paths"?: (string)[],"style"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"venue"?: string | null,"wedding_date"?: string | null,"wedding_month"?: number | null,"wedding_period"?: number | null,"wedding_time"?: string | null,"wedding_year"?: number | null
                   }
                   Relationships: [
                     {

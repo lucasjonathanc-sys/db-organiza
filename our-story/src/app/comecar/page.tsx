@@ -10,5 +10,5 @@ export default async function Page() {
   const data = await loadCouple();
   if (data?.couple.onboarding_done) redirect("/painel");
   if (data) return <CoupleProvider initial={data}><Onboarding /></CoupleProvider>;
-  return <AuthShell title="Vamos começar" sub="Criamos um espaço privado, só de vocês dois. Você pode preencher aos poucos e mudar tudo depois."><CreateCouple /><PasteInvite /></AuthShell>;
+  return <AuthShell title="Vamos começar" sub="Algumas perguntas rápidas sobre vocês dois, e o app já começa com a cara do casamento de vocês. O que ainda não souberem, é só pular."><CreateCouple /><PasteInvite /></AuthShell>;
 }

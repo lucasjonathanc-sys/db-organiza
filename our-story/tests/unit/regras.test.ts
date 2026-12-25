@@ -3,6 +3,7 @@ import { addMonths, fmtDate, parseMoney, safeUrl } from "@/lib/format";
 import { budgetByCategory, buildSeries, commitments, monthlyAverage, neededPerMonth, savingsBalance, savingsByMonth, totals, type FinanceData } from "@/lib/finance";
 import { countPeople, findDuplicates } from "@/lib/guests";
 import { suggestTasks } from "@/lib/tasks";
+import { NO_WHEN, planDate, whenLabel } from "@/lib/when";
 
 const base = { project: "wedding", category_id: "cat" };
 const d = (o: object = {}) => ({ contracts: [], planned: [], bookings: [], homeItems: [], transactions: [], ...o }) as unknown as FinanceData;
@@ -79,4 +80,10 @@ describe("convidados e tarefas", () => {
       expect(t.map(x => x.due)).toEqual(t.map(x => x.due).toSorted());
     }
   });
+});
+
+describe("data aproximada", () => {
+  const w = (o: object) => ({ ...NO_WHEN, ...o }), now = "2026-12-25";
+  it("escreve só o que se sabe", () => expect([whenLabel(w({})), whenLabel(w({ wedding_year: 2028 })), whenLabel(w({ wedding_year: 2028, wedding_period: 2 })), whenLabel(w({ wedding_year: 2028, wedding_period: 2, wedding_month: 6 })), whenLabel(w({ wedding_date: "2028-06-10", wedding_year: 2028 }))]).toEqual([null, "2028", "entre abril e junho de 2028", "junho de 2028", "10 de junho de 2028"]));
+  it("planeja para o começo do período, nunca para o passado", () => expect([planDate(w({}), now), planDate(w({ wedding_year: 2028 }), now), planDate(w({ wedding_year: 2028, wedding_period: 4 }), now), planDate(w({ wedding_year: 2026, wedding_period: 4 }), now)]).toEqual([null, "2028-01-01", "2028-10-01", "2026-12-31"]));
 });

@@ -15,8 +15,9 @@ export async function start(name) {
   const field = (p, l) => p.getByRole("dialog").last().getByLabel(l, { exact: false }).first();
   const save = async (p, l = "Salvar") => { const d = p.getByRole("dialog").last(), h = await p.locator("dialog[open]").count(); await d.getByRole("button", { name: l, exact: true }).click(); await p.waitForFunction(k => document.querySelectorAll("dialog[open]").length < k, h); };
   const signup = async (p, nome) => { await go(p, "/cadastro"); await p.getByLabel("Seu nome").fill(nome); await p.getByLabel("E-mail").fill(`${nome.toLowerCase()}-${id}@teste.dev`); await p.getByLabel("Senha").fill("senha-forte-123"); await p.getByRole("button", { name: "Criar conta" }).click(); await p.waitForURL(u => !u.pathname.startsWith("/cadastro")); };
-  const couple = async p => { await p.getByRole("button", { name: "Criar nosso espaço" }).click(); await p.getByRole("button", { name: "Terminar depois" }).click(); await p.waitForURL("**/painel"); };
+  const names = async (p, par, role = "Sou a noiva") => { await p.getByRole("button", { name: "Começar", exact: true }).click(); await p.getByRole("button", { name: role }).click(); await p.getByLabel(role === "Sou a noiva" ? "Nome do noivo" : "Nome da noiva").fill(par); await p.getByRole("button", { name: "Continuar" }).click(); await p.getByRole("group", { name: "Ano do casamento" }).waitFor(); };
+  const couple = async p => { await names(p, "Par"); await p.getByRole("button", { name: "Terminar depois" }).click(); await p.waitForURL("**/painel"); };
   const shot = (p, f, full = true) => SHOTS && p.screenshot({ path: `${SHOTS}/${f}.png`, fullPage: full });
   const run = async fn => { try { await fn(); ok(!errors.length, "erros no console: " + errors.slice(0, 5).join(" | ")); console.log(`== ${name}: ${n} verificações ok`); } catch (e) { process.exitCode = 1; console.log(`== ${name}: ${n} ok, depois ${e.stack?.split("\n").slice(0, 14).join("\n")}\nconsole: ${errors.join(" | ")}`); for (const c of b.contexts()) for (const [i, p] of c.pages().entries()) await p.screenshot({ path: `${SHOTS ?? "."}/falha-${name}-${i}.png` }).catch(() => {}); } await b.close(); };
-  return { b, ok, person, go, field, save, signup, couple, shot, run, id };
+  return { b, ok, person, go, field, save, signup, names, couple, shot, run, id };
 }

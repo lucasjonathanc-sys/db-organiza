@@ -5,12 +5,14 @@ import { useState, type ReactNode } from "react";
 import { ActivityList } from "@/components/activity";
 import { Chart, HBars } from "@/components/charts";
 import { InstallHint } from "@/components/install";
+import { WhenModal } from "@/components/when";
 import { useNotices } from "@/components/shell";
 import { Button, btn, Card, cx, ErrorBox, IconButton, Loading, Modal, Progress, Stat } from "@/components/ui";
 import { useCouple, useFinance, useRows, useWrite } from "@/lib/data";
 import { goalBalance, monthRange, savingsBalance, savingsByMonth, sum, totals } from "@/lib/finance";
-import { addMonths, brl, daysBetween, fmtDate, fmtLong, fmtMonth, fmtTime, relDays, today } from "@/lib/format";
+import { addMonths, brl, daysBetween, fmtDate, fmtMonth, fmtTime, monthsBetween, relDays, today } from "@/lib/format";
 import { DEAL, TASK_ALL } from "@/lib/labels";
+import { planDate, whenLabel, windowOf } from "@/lib/when";
 import { effStatus } from "@/lib/tasks";
 
 const Row = ({ href, title, sub, right }: { href: string; title: string; sub?: string; right: ReactNode }) => <li><Link href={href} className="flex items-center gap-3 border-t border-fio/70 py-2.5 hover:text-vinho"><span className="min-w-0 flex-1"><span className="block truncate">{title}</span>{sub && <span className="block truncate text-[13px] text-suave">{sub}</span>}</span><span className="num shrink-0 text-right text-sm">{right}</span></Link></li>;
@@ -19,8 +21,8 @@ const CARDS: [string, string, (2 | 3)?][] = [["numbers", "Resumo financeiro", 3]
 type Config = { order?: string[]; hidden?: string[] };
 
 export default function Page() {
-  const { couple, wedding, me, partner, nameOf } = useCouple(), f = useFinance(), tasks = useRows("tasks"), visits = useRows("vendor_visits"), vendors = useRows("vendors"), trips = useRows("honeymoon_trips"), itinerary = useRows("honeymoon_itinerary"), { list } = useNotices(), [edit, setEdit] = useState(false);
-  const now = today(), date = wedding.wedding_date, left = date ? daysBetween(now, date) : null;
+  const { couple, wedding, me, partner, nameOf } = useCouple(), f = useFinance(), tasks = useRows("tasks"), visits = useRows("vendor_visits"), vendors = useRows("vendors"), trips = useRows("honeymoon_trips"), itinerary = useRows("honeymoon_itinerary"), { list } = useNotices(), [edit, setEdit] = useState(false), [ask, setAsk] = useState(false);
+  const now = today(), date = wedding.wedding_date, when = whenLabel(wedding), other = partner ? nameOf(partner.user_id) : me.role === "groom" ? couple.bride_name : me.role === "bride" ? couple.groom_name : null, span = windowOf(wedding), plan = planDate(wedding), months = span && plan && span[0] > now ? monthsBetween(now, plan) : 0, left = date ? daysBetween(now, date) : null;
   const cfg = me.dashboard_config as Config, known = CARDS.map(c => c[0]), order = [...(cfg.order ?? []).filter(k => known.includes(k)), ...known.filter(k => !cfg.order?.includes(k))];
   const top = tasks.rows.filter(t => !t.parent_id && t.project === "wedding"), done = top.filter(t => t.status === "done").length, pct = top.length ? (done / top.length) * 100 : 0;
   const hour = new Date().getHours(), hi = hour < 5 ? "Boa noite" : hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
@@ -59,14 +61,16 @@ export default function Page() {
     <InstallHint />
     <section className="relative mb-4 overflow-hidden rounded-card bg-vinho px-6 py-7 text-branco sm:px-9 sm:py-9">
       <svg aria-hidden viewBox="0 0 320 200" className="pointer-events-none absolute -right-10 top-1/2 h-[150%] -translate-y-1/2 text-bege opacity-15" fill="none" stroke="currentColor"><circle cx="120" cy="100" r="80" /><circle cx="195" cy="100" r="80" /></svg>
-      <div className="relative flex flex-wrap items-end justify-between gap-6"><div className="min-w-0"><h1 className="text-[2.1rem] font-medium text-branco sm:text-5xl">{hi}, {nameOf(me.user_id)}{partner ? <em className="text-bege"> e {nameOf(partner.user_id)}</em> : ""}</h1><p className="mt-2 text-bege">{date ? `${fmtLong(date)}${wedding.city ? `, ${wedding.city}` : ""}` : "A data do casamento ainda está em aberto."}</p>
-        {!date && <Link href="/casamento" className={cx(btn("secondary", true), "mt-4")}>Definir a data</Link>}</div>
-        {left != null && <p className="shrink-0 leading-none">{left > 0 ? <><span className="num font-titulo text-[5rem] font-medium sm:text-[6.5rem]">{left}</span><span className="ml-2 text-bege">{left === 1 ? "dia" : "dias"} para o sim</span></> : <span className="font-titulo text-5xl">{left === 0 ? "É hoje!" : `Casados há ${-left} ${left === -1 ? "dia" : "dias"}`}</span>}</p>}</div>
+      <div className="relative flex flex-wrap items-end justify-between gap-6"><div className="min-w-0"><h1 className="text-[2.1rem] font-medium text-branco sm:text-5xl">{hi}, {nameOf(me.user_id)}{other ? <em className="text-bege"> e {other}</em> : ""}</h1><p className="mt-2 text-bege">{when ? <><span className="inline-block first-letter:uppercase">{when}</span>{wedding.city ? `, ${wedding.city}` : ""}</> : "A data do casamento ainda está em aberto."}</p>
+        {!date && <Button small variant="secondary" className="mt-4" onClick={() => setAsk(true)}>{when ? "Já temos a data" : "Definir a data"}</Button>}</div>
+        {left != null && <p className="shrink-0 leading-none">{left > 0 ? <><span className="num font-titulo text-[5rem] font-medium sm:text-[6.5rem]">{left}</span><span className="ml-2 text-bege">{left === 1 ? "dia" : "dias"} para o sim</span></> : <span className="font-titulo text-5xl">{left === 0 ? "É hoje!" : `Casados há ${-left} ${left === -1 ? "dia" : "dias"}`}</span>}</p>}
+        {left == null && months > 0 && <p className="shrink-0 leading-none"><span className="mr-2 text-bege">cerca de</span><span className="num font-titulo text-[5rem] font-medium sm:text-[6.5rem]">{months}</span><span className="ml-2 text-bege">{months === 1 ? "mês" : "meses"}</span></p>}</div>
       {top.length > 0 && <div className="relative mt-6 max-w-xl"><div className="mb-1.5 flex justify-between text-sm text-bege"><span>Progresso do planejamento</span><span className="num">{Math.round(pct)}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-vinho-escuro"><div className="h-full rounded-full bg-bege" style={{ width: `${pct}%` }} /></div></div>}
     </section>
-    {!partner && <Card className="mb-4"><div className="flex flex-wrap items-center justify-between gap-3"><p><b className="font-semibold">Falta o seu par.</b> Convide para organizarem tudo em conjunto.</p><Link className={btn("primary", true)} href="/configuracoes?aba=casal">Convidar</Link></div></Card>}
+    {!partner && <Card className="mb-4"><div className="flex flex-wrap items-center justify-between gap-3"><p><b className="font-semibold">{other ? `${other} ainda não entrou.` : "Falta o seu par."}</b> Mande o convite para organizarem tudo em conjunto.</p><Link className={btn("primary", true)} href="/configuracoes?aba=casal">Convidar</Link></div></Card>}
     {error ? <ErrorBox error={error} retry={f.refetch} /> : !body ? <Loading rows={5} /> : <div className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">{order.filter(k => !cfg.hidden?.includes(k)).map(k => <div key={k} className={cx("min-w-0", ["", "", "lg:col-span-2", "lg:col-span-2 xl:col-span-3"][CARDS.find(c => c[0] === k)?.[2] ?? 0])}>{body[k]}</div>)}</div>}
     <div className="mt-6 text-center"><Button variant="ghost" small icon={SlidersHorizontal} onClick={() => setEdit(true)}>Personalizar painel</Button></div>
+    {ask && <WhenModal onClose={() => setAsk(false)} />}
     {edit && <Customize order={order} hidden={cfg.hidden ?? []} onClose={() => setEdit(false)} />}
   </>;
 }
