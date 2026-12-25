@@ -12,13 +12,14 @@ import { visitFields } from "@/lib/fields";
 import { brl, fmtDate, fmtTime, igLink, safeUrl } from "@/lib/format";
 import { CITIES, DEAL, label } from "@/lib/labels";
 import { PLACE_TYPES, type Place } from "@/lib/places";
+import { Options } from "@/components/options";
 import { Locate } from "@/components/locate";
 
-const TABS = [["salvos", "Salvos"], ["pesquisar", "Pesquisar"], ["comparar", "Comparar"], ["orcamentos", "Orçamentos"], ["visitas", "Visitas"], ["mapa", "Mapa"]] as const;
+const TABS = [["opcoes", "Opções"], ["salvos", "Salvos"], ["pesquisar", "Pesquisar"], ["comparar", "Comparar"], ["orcamentos", "Orçamentos"], ["visitas", "Visitas"], ["mapa", "Mapa"]] as const;
 export default function Page() {
-  const tab = useTab<string>("salvos");
+  const tab = useTab<string>("opcoes");
   return <><PageHeader title="Espaços e Fornecedores" sub="Encontre opções reais na Baixada Santista, compare e acompanhe cada negociação." /><Tabs tabs={TABS} label="Seções de fornecedores" />
-    {tab === "salvos" ? <VendorList /> : tab === "pesquisar" ? <Finder /> : tab === "comparar" ? <Compare /> : tab === "orcamentos" ? <QuoteList /> : tab === "visitas" ? <Visits /> : <VendorMap />}</>;
+    {tab === "opcoes" ? <Options project="wedding" /> : tab === "salvos" ? <VendorList /> : tab === "pesquisar" ? <Finder /> : tab === "comparar" ? <Compare /> : tab === "orcamentos" ? <QuoteList /> : tab === "visitas" ? <Visits /> : <VendorMap />}</>;
 }
 function Finder() {
   const [type, setType] = useState("espaco"), [city, setCity] = useState(useCouple().wedding.city || "Santos"), [r, setR] = useState<{ places: Place[]; provider: string | null } | null>(null), [error, setError] = useState<unknown>(null), [busy, setBusy] = useState(false), [asked, setAsked] = useState({ type: "", city: "" });
