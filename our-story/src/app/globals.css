@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* Paleta oficial do casamento: vinho e bege. Toda cor do app sai daqui. */
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-vinho: #722f42;
+  --color-vinho-escuro: #54202f;
+  --color-bege: #e8d8c3;
+  --color-bege-claro: #f1e8dc;
+  --color-off: #f7f2ea;
+  --color-marrom: #49372f;
+  --color-branco: #ffffff;
+  /* derivados: texto secundário, fio, e gráficos (par validado para daltonismo) */
+  --color-suave: #75625a;
+  --color-fio: #dfd0bd;
+  --color-g1: #8e3650;
+  --color-g2: #c08a3c;
+  --color-g3: #b8a999;
+  /* semânticas discretas */
+  --color-ok: #476443;
+  --color-ok-fundo: #e6ebdf;
+  --color-alerta: #855a14;
+  --color-alerta-fundo: #f6e8c9;
+  --color-erro: #9b2c25;
+  --color-erro-fundo: #f6dfd9;
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Cormorant Garamond Variable", Georgia, serif;
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(73 55 47 / 0.05), 0 6px 20px -12px rgb(73 55 47 / 0.18);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { -webkit-tap-highlight-color: transparent; @apply bg-off font-sans text-[15px] leading-relaxed text-marrom antialiased; }
+  h1, h2, h3 { @apply font-titulo leading-tight text-vinho; text-wrap: balance; }
+  button, [role="button"], summary, label:has(input[type="checkbox"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-vinho); outline-offset: 2px; }
+  ::selection { background: var(--color-bege); }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(84 32 47 / 0.35); backdrop-filter: blur(2px); }
+  body:has(dialog[open]) { overflow: hidden; }
+}
+
+@layer components {
+  .campo { @apply w-full min-w-0 rounded-xl border border-fio bg-branco px-3.5 py-2.5 text-base text-marrom transition-colors placeholder:text-suave/70 hover:border-g3 focus:border-vinho focus:outline-none focus:ring-2 focus:ring-vinho/20 disabled:opacity-60 sm:text-[15px]; }
+  /* iOS: campos de data ignoram a largura sem isto; e fonte de 16px evita o zoom ao tocar */
+  input[type="date"].campo, input[type="time"].campo { -webkit-appearance: none; appearance: none; min-height: 2.875rem; text-align: left; }
+  input::-webkit-date-and-time-value { text-align: left; }
+  .campo[aria-invalid="true"] { @apply border-erro; }
+  .cartao { @apply rounded-card border border-fio/70 bg-branco shadow-card; }
+  .num { font-variant-numeric: tabular-nums; }
+  .rolagem { scrollbar-width: none; }
+  .rolagem::-webkit-scrollbar { display: none; }
+}
+
+.leaflet-container { font-family: var(--font-sans); background: var(--color-bege-claro); }
+.leaflet-tile-pane { filter: sepia(0.25) saturate(0.75); }
+
+@keyframes surgir { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] > * { animation: surgir 0.18s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .nao-imprimir, dialog { display: none !important; }
+  .cartao { box-shadow: none; border-color: #ccc; break-inside: avoid; }
+  .so-tela { display: none !important; }
+}

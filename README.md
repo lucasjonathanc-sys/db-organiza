@@ -1,5 +1,7 @@
 # DB. Organiza
 
+> Este repositório também guarda o **Our Story 2028**, o planejador de casamento do casal, em [`our-story/`](our-story/README.md).
+
 App para organizar a rotina de quem trabalha como **copywriter na China Link** e faz **social media freela** (vídeo, design, posts) para pequenas empresas.
 
 Existem duas versões, com as mesmas telas e a mesma identidade visual:

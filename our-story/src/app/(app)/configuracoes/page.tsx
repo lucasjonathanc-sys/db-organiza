@@ -1,0 +1,45 @@
+"use client";
+import { useQuery } from "@tanstack/react-query";
+import { Download } from "lucide-react";
+import { useState } from "react";
+import { ActivityList } from "@/components/activity";
+import { Photo } from "@/components/files";
+import { EntityForm, useToggle } from "@/components/form";
+import { InstallHint } from "@/components/install";
+import { InviteForm } from "@/components/invite";
+import { COUPLE_FIELDS } from "@/components/onboarding";
+import { signOut } from "@/components/shell";
+import { Badge, Button, Card, ErrorBox, Loading, PageHeader, Tabs, useConfirm, useTab, useToast, cx } from "@/components/ui";
+import { useCouple, useWrite } from "@/lib/data";
+import { errorText, type Table } from "@/lib/db";
+import { saveFile } from "@/lib/export";
+import { fmtDate, fmtDateTime, today } from "@/lib/format";
+import { ENTITY, NOTICE } from "@/lib/labels";
+import type { Prefs } from "@/lib/notify";
+import { supabase } from "@/lib/supabase/browser";
+export default function Page() {
+  const t = useTab<string>("casal");
+  return <><PageHeader title="Configurações" /><Tabs label="Seções das configurações" tabs={[["casal", "Casal"], ["conta", "Minha conta"], ["avisos", "Avisos"], ["historico", "Histórico"], ["dados", "App e dados"]]} />{t === "conta" ? <Account /> : t === "avisos" ? <Notices /> : t === "historico" ? <Card title="Histórico de alterações" sub="Quem mudou o quê, e quando. Não pode ser editado."><ActivityList details /></Card> : t === "dados" ? <Data /> : <Couple />}</>;
+}
+const Avatar = ({ user, className }: { user: { name: string | null; email: string; avatar_path: string | null }; className: string }) => (user.avatar_path ? <Photo path={user.avatar_path} className={cx("shrink-0 rounded-full", className)} /> : <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-full bg-bege font-titulo font-semibold text-vinho", className)}>{(user.name || user.email).slice(0, 1).toUpperCase()}</span>);
+function Couple() {
+  const { couple, members, partner } = useCouple(), edit = useToggle<true>();
+  return <div className="grid items-start gap-4 lg:grid-cols-2"><Card title={couple.name || "Vocês dois"} action={<Button small variant="secondary" onClick={() => edit.set(true)}>Editar</Button>}><dl className="space-y-2"><div><dt className="text-sm text-suave">Noivado</dt><dd>{fmtDate(couple.engagement_date)}</dd></div><div><dt className="text-sm text-suave">Destino da lua de mel</dt><dd>{couple.honeymoon_destination ?? "A definir"}</dd></div></dl></Card><Card title="Quem tem acesso"><ul className="mb-4">{members.map(m => <li key={m.user_id} className="flex items-center gap-3 border-t border-fio py-3"><Avatar user={m.user} className="size-11 text-xl" /><span className="min-w-0"><b className="block font-semibold">{m.user.name || m.user.email}</b><span className="block truncate text-sm text-suave">{m.user.email}, desde {fmtDate(m.joined_at)}</span></span></li>)}</ul>{!partner && <InviteForm />}</Card>{edit.open && <EntityForm table="couples" title="Perfil do casal" row={couple} fields={COUPLE_FIELDS} onClose={edit.close} />}</div>;
+}
+function Account() {
+  const { me } = useCouple(), edit = useToggle<true>(), toast = useToast(), ask = useConfirm(), [pw, setPw] = useState(""), [busy, setBusy] = useState(false), s = useQuery({ queryKey: ["sessions"], queryFn: async () => { const { data, error } = await supabase().rpc("my_sessions"); if (error) throw error; return data; } });
+  const device = (u: string | null) => { if (!u) return "Aparelho desconhecido"; const os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "Aparelho", b = /Edg\//.test(u) ? "Edge" : /Chrome|CriOS/.test(u) ? "Chrome" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : ""; return b ? `${os}, ${b}` : os; };
+  return <div className="grid items-start gap-4 lg:grid-cols-2"><Card title="Perfil" action={<Button small variant="secondary" onClick={() => edit.set(true)}>Editar</Button>}><div className="flex items-center gap-4"><Avatar user={me.user} className="size-16 text-3xl" /><div className="min-w-0"><p className="font-medium">{me.user.name}</p><p className="truncate text-suave">{me.user.email}</p></div></div>
+    <form className="mt-6 border-t border-fio pt-5" onSubmit={async e => { e.preventDefault(); setBusy(true); const { error } = await supabase().auth.updateUser({ password: pw }); setBusy(false); if (error) toast(errorText(error), true); else { setPw(""); toast("Senha alterada"); } }}><input type="email" autoComplete="username" value={me.user.email} readOnly hidden /><label htmlFor="nova" className="mb-1 block text-sm font-medium">Nova senha</label><div className="flex gap-2"><input id="nova" type="password" autoComplete="new-password" minLength={8} required className="campo" value={pw} onChange={e => setPw(e.target.value)} /><Button type="submit" variant="secondary" busy={busy}>Alterar</Button></div></form></Card>
+    <Card title="Onde sua conta está aberta" sub="Um aparelho desconectado perde o acesso em até 1 hora.">{s.error ? <ErrorBox error={s.error} /> : !s.data ? <Loading rows={2} /> : <ul>{s.data.map(x => <li key={x.id} className="flex items-center gap-3 border-t border-fio py-3"><span className="min-w-0 flex-1">{device(x.user_agent)}<span className="num block text-[13px] text-suave">Último uso em {fmtDateTime(x.last_seen)}</span></span>{x.current ? <Badge tone="ok">Este aparelho</Badge> : <Button small variant="secondary" onClick={async () => { const { error } = await supabase().rpc("revoke_session", { p_id: x.id }); if (error) toast(errorText(error), true); else { toast("Aparelho desconectado"); void s.refetch(); } }}>Desconectar</Button>}</li>)}</ul>}<div className="mt-4 flex flex-wrap gap-2"><Button variant="secondary" onClick={() => signOut()}>Sair</Button><Button variant="ghost" onClick={async () => { if (await ask({ title: "Sair de todos os aparelhos?", body: "Você precisará entrar de novo em cada um.", confirm: "Sair de todos" })) await signOut("global"); }}>Sair de todos</Button></div></Card>
+    {edit.open && <EntityForm table="users" title="Meu perfil" row={me.user} fields={[{ name: "name", label: "Nome", required: true, full: true }, { name: "avatar_path", label: "Foto", type: "image" }]} onClose={edit.close} />}</div>;
+}
+function Notices() {
+  const { me } = useCouple(), w = useWrite(), p = me.notification_prefs as Prefs, save = (x: Prefs) => void w.setMine({ notification_prefs: { ...p, ...x } }, me.user_id, "Preferências salvas");
+  return <Card title="Meus avisos" sub="Valem só para você." className="max-w-2xl"><ul>{NOTICE.map(([k, l]) => { const on = !p.off?.includes(k); return <li key={k} className="border-t border-fio"><label className="flex min-h-12 items-center justify-between gap-3">{l}<input type="checkbox" className="size-5 accent-vinho" checked={on} onChange={() => save({ off: on ? [...(p.off ?? []), k] : p.off!.filter(x => x !== k) })} /></label></li>; })}</ul><div className="mt-4 grid gap-4 border-t border-fio pt-4 sm:grid-cols-2"><label><span className="mb-1 block text-sm font-medium">Avisar com antecedência de</span><select className="campo" value={p.days ?? 7} onChange={e => save({ days: +e.target.value })}>{[1, 3, 7, 15, 30].map(d => <option key={d} value={d}>{d} {d === 1 ? "dia" : "dias"}</option>)}</select></label><label><span className="mb-1 block text-sm font-medium">Resumo por e-mail</span><select className="campo" value={p.email ?? "off"} onChange={e => save({ email: e.target.value as Prefs["email"] })}><option value="off">Não enviar</option><option value="daily">Todo dia</option><option value="weekly">Toda segunda</option></select><span className="mt-1 block text-[13px] text-suave">Só funciona depois de configurar o serviço de e-mail, descrito no guia do projeto</span></label></div></Card>;
+}
+function Data() {
+  const [busy, setBusy] = useState(false), toast = useToast();
+  const all = async () => { setBusy(true); try { const out: Record<string, unknown> = {}; for (const t of Object.keys(ENTITY).filter(x => x !== "share_links") as Table[]) { const rows: unknown[] = []; for (let i = 0; ; i += 1000) { const { data, error } = await supabase().from(t as "guests").select("*").order((t === "couple_members" ? "user_id" : "id") as "id").range(i, i + 999); if (error) throw error; rows.push(...data); if (data.length < 1000) break; } out[t] = rows; } await saveFile(JSON.stringify(out, null, 1), "application/json", `our-story-${today()}.json`); } catch (e) { toast(errorText(e), true); } setBusy(false); };
+  return <div className="grid items-start gap-4 lg:grid-cols-2"><Card title="Instalar no iPhone"><InstallHint always /></Card><Card title="Cópia dos dados"><p className="mb-4 text-suave">Baixe tudo o que vocês cadastraram em um arquivo. Fotos e documentos enviados não entram: baixe-os em Documentos.</p><Button icon={Download} busy={busy} onClick={all}>Baixar cópia</Button></Card></div>;
+}

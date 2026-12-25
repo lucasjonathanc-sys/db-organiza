@@ -1,0 +1,28 @@
+/** Categoria do app → termo de busca e etiquetas do OpenStreetMap. Sem etiqueta, não há dado aberto confiável. */
+export const PLACE_TYPES: { key: string; label: string; category: string; term: string; osm?: string[]; venue?: boolean }[] = [
+  { key: "espaco", label: "Espaços e salões", category: "Espaço e salão", term: "espaço para casamento", osm: ['["amenity"="events_venue"]', '["amenity"="conference_centre"]', '["leisure"="resort"]', '["club"]["name"]'], venue: true },
+  { key: "buffet", label: "Buffets", category: "Buffet", term: "buffet para casamento", osm: ['["craft"="caterer"]', '["amenity"="events_venue"]["name"~"buffet",i]'] },
+  { key: "igreja", label: "Igrejas", category: "Igreja", term: "igreja", osm: ['["amenity"="place_of_worship"]["religion"="christian"]'], venue: true },
+  { key: "foto", label: "Fotógrafos", category: "Fotografia", term: "fotógrafo de casamento", osm: ['["craft"="photographer"]', '["shop"="photo"]'] },
+  { key: "video", label: "Filmagem", category: "Filmagem", term: "filmagem de casamento" },
+  { key: "cerimonial", label: "Cerimonialistas", category: "Assessoria e cerimonial", term: "assessoria cerimonial de casamento", osm: ['["office"="event_management"]', '["shop"="party"]'] },
+  { key: "celebrante", label: "Celebrantes", category: "Celebrante", term: "celebrante de casamento" },
+  { key: "decoracao", label: "Decoradores", category: "Decoração", term: "decoração de casamento", osm: ['["shop"="party"]'] },
+  { key: "flores", label: "Floristas", category: "Flores", term: "floricultura", osm: ['["shop"="florist"]'] },
+  { key: "doces", label: "Docerias", category: "Bolo e doces", term: "bolos e doces para casamento", osm: ['["shop"="pastry"]', '["shop"="confectionery"]'] },
+  { key: "banda", label: "Bandas", category: "Música, DJ e banda", term: "banda para casamento" },
+  { key: "dj", label: "DJs", category: "Música, DJ e banda", term: "DJ para casamento" },
+  { key: "vestido", label: "Vestidos", category: "Vestido", term: "vestido de noiva", osm: ['["shop"="wedding"]', '["shop"="clothes"]["clothes"~"wedding|bridal"]'] },
+  { key: "traje", label: "Trajes", category: "Traje do noivo", term: "aluguel de terno e traje a rigor", osm: ['["shop"="tailor"]', '["craft"="tailor"]', '["shop"="clothes"]["clothes"~"suits"]'] },
+  { key: "beleza", label: "Beleza", category: "Beleza e maquiagem", term: "maquiagem e penteado para noivas", osm: ['["shop"="beauty"]', '["shop"="hairdresser"]'] },
+  { key: "convites", label: "Convites", category: "Convites e papelaria", term: "convites de casamento", osm: ['["shop"="stationery"]', '["craft"="printer"]'] },
+  { key: "lembrancas", label: "Lembrancinhas", category: "Lembrancinhas", term: "lembrancinhas de casamento", osm: ['["shop"="gift"]'] },
+  { key: "moveis", label: "Móveis para festa", category: "Mobiliário", term: "locação de móveis para festa" },
+  { key: "luz", label: "Iluminação", category: "Iluminação e sonorização", term: "iluminação para eventos" },
+  { key: "som", label: "Som", category: "Iluminação e sonorização", term: "sonorização para eventos" },
+  { key: "bar", label: "Bartenders", category: "Bartender", term: "bartender para eventos" },
+  { key: "transporte", label: "Transporte", category: "Transporte", term: "transporte para casamento", osm: ['["amenity"="car_rental"]'] },
+  { key: "seguranca", label: "Segurança", category: "Segurança", term: "segurança para eventos" },
+  { key: "hospedagem", label: "Hospedagem", category: "Hospedagem", term: "hotel", osm: ['["tourism"~"^(hotel|guest_house|hostel)$"]'] },
+];
+export type Place = { external_id: string; name: string; address: string | null; city: string | null; lat: number | null; lng: number | null; phone: string | null; website: string | null; instagram: string | null; email: string | null; capacity: number | null; rating: number | null; rating_count: number | null; photo: string | null; source: string; source_url: string; consulted_at: string };

@@ -1,0 +1,26 @@
+"use client";
+import { MessageCircle } from "lucide-react";
+import { useDelete } from "@/components/entity";
+import { Photo } from "@/components/files";
+import { EntityForm, useToggle, type Field } from "@/components/form";
+import { Badge, Button, btn, Empty, ErrorBox, Loading, PageHeader, Stat, toneOf } from "@/components/ui";
+import { useRows } from "@/lib/data";
+import type { Row } from "@/lib/db";
+import { waLink } from "@/lib/format";
+import { CONFIRM, INVITE, label, PARTY_ROLE } from "@/lib/labels";
+type P = Row<"wedding_parties">;
+const FIELDS: Field[] = [{ name: "name", label: "Nome", required: true }, { name: "role", label: "Função", type: "select", options: PARTY_ROLE, required: true }, { name: "special_role", label: "Função especial", placeholder: "Entrada das alianças, leitura…" }, { name: "relation", label: "Relação com o casal" }, { name: "phone", label: "Telefone", type: "tel" }, { name: "email", label: "E-mail", type: "email" }, { name: "pair_id", label: "Par", type: "ref", table: "wedding_parties", empty: "Sem par", exclude: (r, v) => r.id === v.id || r.name === v.name }, { name: "photo_path", label: "Foto", type: "image" }, { name: "invite_status", label: "Convite", type: "select", options: INVITE, required: true }, { name: "confirmation", label: "Confirmação", type: "select", options: CONFIRM, required: true }, { name: "gift", label: "Presente" }, { name: "gift_delivered", label: "Presente entregue", type: "bool" }, { name: "notes", label: "Observações", type: "textarea" }];
+export default function Page() {
+  const q = useRows("wedding_parties"), edit = useToggle<P | "new">(), del = useDelete(), rows = [...q.rows].sort((a, b) => a.name.localeCompare(b.name));
+  const main = rows.filter(p => p.role === "groomsman" || p.role === "bridesmaid"), seen = new Set<string>(), groups: P[][] = [];
+  for (const p of main) { if (seen.has(p.id)) continue; const m = rows.find(x => x.id === p.pair_id); seen.add(p.id); if (m) seen.add(m.id); groups.push(m ? [p, m] : [p]); }
+  const pairs = groups.filter(g => g.length > 1), alone = groups.filter(g => g.length === 1).map(g => g[0]), others = rows.filter(p => !main.includes(p) && !seen.has(p.id));
+  const person = (p: P) => <div key={p.id} className="flex min-w-0 gap-3"><Photo path={p.photo_path} alt="" className="size-14 shrink-0 rounded-full" /><div className="min-w-0 flex-1"><p className="font-titulo text-xl font-semibold leading-tight text-vinho">{p.name}</p><p className="text-sm text-suave">{[label(PARTY_ROLE, p.role), p.special_role, p.relation].filter(Boolean).join(" · ")}</p><div className="mt-1.5 flex flex-wrap gap-1.5"><Badge tone={toneOf(p.invite_status === "sent" ? "x" : p.invite_status)}>{label(INVITE, p.invite_status)}</Badge><Badge tone={toneOf(p.confirmation)}>{label(CONFIRM, p.confirmation)}</Badge>{p.gift && <Badge tone={p.gift_delivered ? "ok" : "neutral"}>{p.gift_delivered ? "Presente entregue" : `Presente: ${p.gift}`}</Badge>}</div>
+    <div className="nao-imprimir -ml-3 mt-1 flex flex-wrap"><Button small variant="ghost" onClick={() => edit.set(p)}>Editar</Button>{p.phone && <a className={btn("ghost", true)} href={waLink(p.phone)} target="_blank" rel="noopener noreferrer"><MessageCircle className="size-4" />WhatsApp</a>}<Button small variant="ghost" onClick={() => del("wedding_parties", p, p.name)}>Excluir</Button></div></div></div>;
+  const block = (t: string, xs: React.ReactNode[]) => xs.length > 0 && <section className="mt-9"><h2 className="mb-3 text-3xl font-medium">{t}</h2><div className="grid gap-3 lg:grid-cols-2">{xs}</div></section>;
+  return <><PageHeader title="Padrinhos" sub="Pares, convites, presentes e quem tem uma função especial no dia.">{rows.length > 0 && <Button onClick={() => edit.set("new")}>Adicionar pessoa</Button>}</PageHeader>
+    {q.error ? <ErrorBox error={q.error} /> : q.isPending ? <Loading /> : !rows.length ? <Empty title="Quem estará ao lado de vocês?" action={<Button onClick={() => edit.set("new")}>Adicionar pessoa</Button>}>Cadastre padrinhos, madrinhas, pais, damas e pajens.</Empty> : <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Stat label="Pessoas" value={rows.length} /><Stat label="Pares formados" value={pairs.length} /><Stat label="Confirmados" value={rows.filter(p => p.confirmation === "confirmed").length} /><Stat label="Convites a entregar" value={rows.filter(p => p.invite_status !== "sent").length} /></div>
+      {block("Pares", pairs.map(g => <article key={g[0].id} className="cartao grid gap-5 p-5 sm:grid-cols-2">{g.map(person)}</article>))}{block("Ainda sem par", alone.map(p => <article key={p.id} className="cartao p-5">{person(p)}</article>))}{block("Pais, damas, pajens e outros", others.map(p => <article key={p.id} className="cartao p-5">{person(p)}</article>))}</>}
+    {edit.open && <EntityForm table="wedding_parties" title={edit.open === "new" ? "Nova pessoa" : "Editar pessoa"} fields={edit.open === "new" ? FIELDS : FIELDS.map(f => (f.name === "pair_id" ? { ...f, exclude: r => r.id === (edit.open as P).id } : f))} row={edit.open === "new" ? null : edit.open} defaults={{ role: "groomsman", invite_status: "not_invited", confirmation: "awaiting" }} onClose={edit.close} />}</>;
+}
